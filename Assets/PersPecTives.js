@@ -1,5 +1,10 @@
 // Lens Studio JavaScript component and shared offline geometry model.
 // @input Asset.RenderMesh cube
+// @input Asset.Material artwork
+// @input string studyJson
+// @input SceneObject moveButton
+// @input SceneObject allButton
+// @input SceneObject slideButton
 // @input Asset.Material unlit
 // @input Component.Text status
 // @input SceneObject camera
@@ -7,9 +12,222 @@
 // @input SceneObject liftButton
 // @input SceneObject resetButton
 
-// Coordinates in cm. Floor at y=0, viewer at z=0, artwork at z=-200.
-// The plinth spans the entire cone horizontally. Linear rays attain their
-// minimum height over the plinth at one of its two depth boundaries.
+// Coordinates in centimetres. Wall at z=0. Positive z points towards the visitor.
+// Closed, floor-standing boxes project down past the print's bottom edge.
+function gallery() {
+  return {
+    eye: 115,
+    x: 0,
+    distance: 200,
+    base: 80,
+    boxes: [{ x: 0, width: 100, near: 60, depth: 50, top: 110 }],
+  };
+}
+function checkScene(s) {
+  function inRange(v, a, b) {
+    return typeof v === "number" && isFinite(v) && v >= a && v <= b;
+  }
+  if (
+    !s ||
+    !inRange(s.eye, 80, 190) ||
+    !inRange(s.x, -120, 120) ||
+    !inRange(s.distance, 180, 350) ||
+    !inRange(s.base, 70, 180) ||
+    !Array.isArray(s.boxes) ||
+    !s.boxes.length ||
+    s.boxes.length > 2 ||
+    !s.boxes.every(function (b) {
+      return (
+        b &&
+        inRange(b.x, -130, 130) &&
+        inRange(b.top, 60, 125) &&
+        inRange(b.width, 10, 150) &&
+        inRange(b.near, 10, 100) &&
+        inRange(b.depth, 10, 65)
+      );
+    })
+  )
+    throw new RangeError("Scene outside calibration range");
+  return s;
+}
+function viewAt(s, x, eye) {
+  return { x: x, eye: eye, distance: s.distance, base: s.base, boxes: s.boxes };
+}
+// Project all four top edges. On each interval between crossings the upper
+// envelope is affine, so trapezoidal integration there is exact in real arithmetic.
+function measureScene(s) {
+  checkScene(s);
+  var edges = [],
+    cuts = [-40, 40],
+    peak = -Infinity;
+  function cut(x) {
+    if (x > -40 && x < 40) cuts.push(x);
+  }
+  function at(l, x) {
+    return l.m * x + l.c;
+  }
+  function add(a, b) {
+    if (a[0] > b[0]) {
+      var tmp = a;
+      a = b;
+      b = tmp;
+    }
+    var lo = Math.max(-40, a[0]),
+      hi = Math.min(40, b[0]);
+    if (lo > hi && lo - hi < 1e-9) {
+      lo = hi = Math.min(40, Math.max(-40, lo));
+    }
+    if (lo > hi) return;
+    if (b[0] === a[0]) {
+      peak = Math.max(peak, a[1], b[1]);
+      return;
+    }
+    var slope = (b[1] - a[1]) / (b[0] - a[0]),
+      l = { lo: lo, hi: hi, m: slope, c: a[1] - slope * a[0] };
+    peak = Math.max(peak, at(l, lo), at(l, hi));
+    cut(lo);
+    cut(hi);
+    if (slope) {
+      cut((s.base - l.c) / slope);
+      cut((s.base + 60 - l.c) / slope);
+    }
+    edges.forEach(function (q) {
+      if (l.m !== q.m) {
+        var x = (q.c - l.c) / (l.m - q.m);
+        if (x > Math.max(lo, q.lo) && x < Math.min(hi, q.hi)) cut(x);
+      }
+    });
+    edges.push(l);
+  }
+  s.boxes.forEach(function (b) {
+    function corner(x, z) {
+      var f = s.distance / (s.distance - z);
+      return [s.x + (x - s.x) * f, s.eye + (b.top - s.eye) * f];
+    }
+    var left = b.x - b.width / 2,
+      right = b.x + b.width / 2,
+      rear = b.near,
+      front = rear + b.depth;
+    var a = corner(left, rear),
+      c = corner(right, rear),
+      d = corner(right, front),
+      e = corner(left, front);
+    add(a, c);
+    add(c, d);
+    add(d, e);
+    add(e, a);
+  });
+  function winner(x) {
+    var best = null;
+    edges.forEach(function (l) {
+      if (x >= l.lo && x <= l.hi && (!best || at(l, x) > at(best, x))) best = l;
+    });
+    return best;
+  }
+  function height(l, x) {
+    return l ? Math.max(0, Math.min(60, at(l, x) - s.base)) : 0;
+  }
+  cuts.sort(function (a, b) {
+    return a - b;
+  });
+  var area = 0,
+    mask = [];
+  for (var i = 1; i < cuts.length; i++) {
+    var x0 = cuts[i - 1],
+      x1 = cuts[i];
+    if (x1 <= x0) continue;
+    var line = winner((x0 + x1) / 2),
+      h0 = height(line, x0),
+      h1 = height(line, x1);
+    area += ((h0 + h1) * (x1 - x0)) / 2;
+    if (h0 + h1 > 0) mask.push([x0, h0, x1, h1]);
+  }
+  var ratio = Math.max(0, Math.min(100, 100 - area / 48));
+  return {
+    area: area,
+    percent: ratio,
+    visible: Math.round(ratio * 10) / 10,
+    mask: mask,
+    lift: Math.max(0, Math.floor(peak - s.base + 1e-9) + 1),
+    blocked: function (x, y) {
+      var l = winner(x);
+      return !!l && at(l, x) >= y - 1e-9;
+    },
+  };
+}
+function audit(s) {
+  var views = [],
+    lift = 0,
+    worst = 100;
+  function sample(x, e) {
+    var m = measureScene(viewAt(s, x, e));
+    lift = Math.max(lift, m.lift);
+    worst = Math.min(worst, m.percent);
+    return { x: x, eye: e, visible: m.visible, lift: m.lift };
+  }
+  [95, 115, 160].forEach(function (e) {
+    [-80, -40, 0, 40, 80].forEach(function (x) {
+      views.push(sample(x, e));
+    });
+  });
+  var active = sample(s.x, s.eye);
+  return {
+    views: views,
+    active: active,
+    lift: lift,
+    worst: Math.round(worst * 10) / 10,
+  };
+}
+// For each viewpoint, take the cone to the print's bottom edge. Clip its
+// depth interval at the box top. The x extrema of this trapezoid, expanded
+// by half the width, forbid one closed interval of common horizontal shifts.
+function slidePlan(s) {
+  checkScene(s);
+  var forbidden = [],
+    lo = -260,
+    hi = 260;
+  s.boxes.forEach(function (b) {
+    lo = Math.max(lo, -130 - b.x);
+    hi = Math.min(hi, 130 - b.x);
+    function block(x, e) {
+      var a = b.near,
+        c = a + b.depth,
+        dy = e - s.base;
+      if (dy === 0 && s.base > b.top) return;
+      var limit = dy ? ((b.top - s.base) * s.distance) / dy : 0;
+      if (dy > 0) c = Math.min(c, limit);
+      if (dy < 0) a = Math.max(a, limit);
+      if (c < a) return;
+      function edge(u, z) {
+        return u + (z * (x - u)) / s.distance;
+      }
+      forbidden.push([
+        Math.min(edge(-40, a), edge(-40, c)) - b.width / 2 - b.x,
+        Math.max(edge(40, a), edge(40, c)) + b.width / 2 - b.x,
+      ]);
+    }
+    [95, 115, 160].forEach(function (e) {
+      [-80, -40, 0, 40, 80].forEach(function (x) {
+        block(x, e);
+      });
+    });
+    block(s.x, s.eye);
+  });
+  for (var i = 0; i <= 260; i++)
+    for (var j = 0; j < (i ? 2 : 1); j++) {
+      var shift = j ? -i : i;
+      if (
+        shift >= lo &&
+        shift <= hi &&
+        !forbidden.some(function (a) {
+          return shift >= a[0] - 1e-9 && shift <= a[1] + 1e-9;
+        })
+      )
+        return shift;
+    }
+  return null;
+}
+// Legacy centered fast path retained for regression and external callers.
 function sightline(eye, base, top) {
   if (
     ![eye, base, top].every(function (n) {
@@ -40,6 +258,10 @@ function sightline(eye, base, top) {
     lift: Math.max(0, Math.floor(edge - base) + 1),
   };
 }
+sightline.gallery = gallery;
+sightline.measure = measureScene;
+sightline.audit = audit;
+sightline.slide = slidePlan;
 if (typeof module !== "undefined") module.exports = sightline;
 if (
   typeof script !== "undefined" &&
@@ -48,88 +270,264 @@ if (
 ) {
   (function () {
     var root = script.getSceneObject(),
-      eye = 115,
-      base = 80,
-      top = 110;
-    var colors = [
-      [0.15, 0.62, 1, 1],
-      [1, 0.31, 0.14, 1],
-      [0.28, 0.32, 0.43, 1],
-      [0.8, 0.96, 1, 1],
-    ];
-    var mats = colors.map(function (c) {
+      s = gallery(),
+      initial = gallery();
+    var mats = [
+      [0.2, 0.88, 1, 1],
+      [1, 0.35, 0.14, 1],
+      [0.44, 0.49, 0.56, 1],
+      [0.95, 0.89, 0.75, 1],
+    ].map(function (c) {
       var m = script.unlit.clone();
       m.mainPass.baseColor = new vec4(c[0], c[1], c[2], c[3]);
       return m;
     });
-    var pool = [];
+    var labels = [
+      "Next eye",
+      "Raise",
+      "Reset",
+      "Move sideways",
+      "Clear all",
+      "Slide",
+    ];
+    var buttons = [
+      script.eyeButton,
+      script.liftButton,
+      script.resetButton,
+      script.moveButton,
+      script.allButton,
+      script.slideButton,
+    ];
+    var message = "",
+      nodes = [],
+      mark = 0,
+      summary = "",
+      current = -1,
+      elapsed = 0;
+    function duplicate(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+    function allocate() {
+      if (mark === nodes.length) {
+        var obj = global.scene.createSceneObject("Study " + mark);
+        obj.setParent(root);
+        nodes.push({
+          obj: obj,
+          t: obj.getTransform(),
+          v: obj.createComponent("Component.RenderMeshVisual"),
+        });
+      }
+      var node = nodes[mark++];
+      node.obj.enabled = true;
+      return node;
+    }
     function box(x, y, z, w, h, d, c) {
-      var obj = global.scene.createSceneObject("Sightline " + pool.length);
-      obj.setParent(root);
-      var t = obj.getTransform(),
-        v = obj.createComponent("Component.RenderMeshVisual");
-      v.mesh = script.cube;
-      v.mainMaterial = mats[c];
-      t.setLocalPosition(new vec3(x, y, z));
-      t.setLocalScale(new vec3(w, h, d));
-      pool.push(obj);
-      return t;
+      var n = allocate();
+      n.v.mesh = script.cube;
+      n.v.mainMaterial = mats[c];
+      n.t.setLocalPosition(new vec3(x, y, z - s.distance / 2));
+      n.t.setLocalScale(new vec3(w, h, d));
+      return n;
+    }
+    // One mesh per layer. Clip stripes to the exact trapezoid heights.
+    function layer() {
+      return { vertices: [], indices: [] };
+    }
+    function quad(g, a, b, c, d) {
+      var offset = g.vertices.length / 8;
+      [a, b, c, d].forEach(function (p, i) {
+        g.vertices.push(
+          p[0],
+          p[1],
+          p[2] - s.distance / 2,
+          0,
+          0,
+          1,
+          i >= 2 ? 1 : 0,
+          i === 0 || i === 3 ? 1 : 0,
+        );
+      });
+      g.indices.push(
+        offset,
+        offset + 1,
+        offset + 2,
+        offset + 2,
+        offset + 3,
+        offset,
+      );
+    }
+    function commit(g, mat) {
+      if (!g.indices.length) return;
+      var builder = new MeshBuilder([
+        { name: "position", components: 3 },
+        { name: "normal", components: 3 },
+        { name: "texture0", components: 2 },
+      ]);
+      builder.topology = MeshTopology.Triangles;
+      builder.indexType = MeshIndexType.UInt16;
+      builder.appendVerticesInterleaved(g.vertices);
+      builder.appendIndices(g.indices);
+      if (!builder.isValid()) throw Error("Invalid gallery mesh");
+      var n = allocate();
+      n.v.mesh = builder.getMesh();
+      n.v.mainMaterial = mat;
+      n.t.setLocalPosition(new vec3(0, 0, 0));
+      n.t.setLocalScale(new vec3(1, 1, 1));
+      builder.updateMesh();
     }
     function draw() {
-      while (pool.length) pool.pop().destroy();
-      var m = sightline(eye, base, top);
-      box(0, top / 2, -115, 100, top, 50, 2);
-      box(0, eye, 0, 4, 4, 4, 3);
-      box(0, eye / 2, 0, 0.8, eye, 0.8, 0);
-      box(0, base + 30, -202, 85, 65, 3, 3);
-      m.rows.forEach(function (r, i) {
-        var c = r.blocked ? 1 : 0;
-        box(0, r.y, -200, 80, 4.8, 0.5, c);
-        if (r.blocked) box(-35, r.y, -199, 5, 1, 1, 3);
-        if (i % 2 === 0 || i === 11) {
-          var dy = r.y - eye;
-          var ray = box(
-            0,
-            eye + dy / 2,
-            -100,
-            0.45,
-            0.45,
-            Math.sqrt(40000 + dy * dy),
-            c,
-          );
-          ray.setLocalRotation(
-            quat.angleAxis(Math.atan2(dy, 200), new vec3(1, 0, 0)),
-          );
+      var m = measureScene(s),
+        q = audit(s);
+      var print = layer(),
+        stripes = layer(),
+        solid = layer(),
+        dashed = layer();
+      mark = 0;
+      s.boxes.forEach(function (b) {
+        box(b.x, b.top / 2, b.near + b.depth / 2, b.width, b.top, b.depth, 2);
+      });
+      box(s.x, s.eye, s.distance, 4, 4, 4, 3);
+      box(s.x, s.eye / 2, s.distance, 0.9, s.eye, 0.9, 0);
+      box(0, s.base + 30, -2, 85, 65, 3, 3);
+      quad(
+        print,
+        [-40, s.base + 60, 0],
+        [-40, s.base, 0],
+        [40, s.base, 0],
+        [40, s.base + 60, 0],
+      );
+      commit(print, script.artwork || mats[0]);
+      m.mask.forEach(function (t) {
+        var span = t[2] - t[0];
+        if (span < 0.00001) return;
+        function height(x) {
+          return s.base + t[1] + ((x - t[0]) * (t[3] - t[1])) / span;
+        }
+        for (var x = Math.floor(t[0] / 4) * 4; x < t[2]; x += 4) {
+          var l = Math.max(x, t[0]),
+            r = Math.min(x + 1.6, t[2]);
+          if (l < r)
+            quad(
+              stripes,
+              [l, height(l), 0.25],
+              [l, s.base, 0.25],
+              [r, s.base, 0.25],
+              [r, height(r), 0.25],
+            );
         }
       });
-      script.status.text =
-        eye + " cm eye   /   " + base + " cm base\n" + m.visible + "% visible";
+      commit(stripes, mats[1]);
+      [-36, 0, 36].forEach(function (x) {
+        [4, 21, 39, 56].forEach(function (h) {
+          var y = s.base + h,
+            block = m.blocked(x, y);
+          function pos(t, dx, dy) {
+            return [
+              s.x + (x - s.x) * t + dx,
+              s.eye + (y - s.eye) * t + dy,
+              s.distance * (1 - t),
+            ];
+          }
+          var g = block ? dashed : solid;
+          for (var i = 0; i < (block ? 20 : 1); i++) {
+            var t = block ? i / 20 : 0,
+              u = block ? (i + 0.6) / 20 : 1;
+            quad(
+              g,
+              pos(t, 0, 0.29),
+              pos(t, 0, -0.29),
+              pos(u, 0, -0.29),
+              pos(u, 0, 0.29),
+            );
+            quad(
+              g,
+              pos(t, 0.29, 0),
+              pos(t, -0.29, 0),
+              pos(u, -0.29, 0),
+              pos(u, 0.29, 0),
+            );
+          }
+        });
+      });
+      commit(solid, mats[0]);
+      commit(dashed, mats[1]);
+      for (var k = mark; k < nodes.length; k++) nodes[k].obj.enabled = false;
+      var clear = q.views.filter(function (v) {
+        return !v.lift;
+      }).length;
+      summary =
+        s.eye +
+        " cm eye   /   " +
+        s.x +
+        " cm across   /   " +
+        s.base +
+        " cm base\n" +
+        m.visible +
+        "% visible   ·   " +
+        clear +
+        "/15 clear" +
+        "\nCanoe " +
+        (m.blocked(-4, s.base + 13) ? "hidden" : "visible");
+      script.status.text = summary + (message ? "\n" + message : "");
     }
-    var presets = [115, 160, 95],
-      idx = 0;
     function cycle() {
-      idx = (idx + 1) % 3;
-      eye = presets[idx];
+      var heights = [115, 160, 95];
+      s.eye = heights[(heights.indexOf(s.eye) + 1) % 3];
+      message = "";
+      draw();
+    }
+    function raise(by) {
+      if (s.base + by > 180) message = "Mount limit. Try Slide.";
+      else {
+        message = by ? "Raised " + by + " cm" : "Already clear";
+        s.base += by;
+      }
       draw();
     }
     function lift() {
-      base = Math.min(180, base + sightline(eye, base, top).lift);
-      draw();
+      raise(measureScene(s).lift);
     }
     function reset() {
-      idx = 0;
-      eye = 115;
-      base = 80;
+      s = duplicate(initial);
+      message = "";
       draw();
     }
-    script.api.cycle = cycle;
-    script.api.lift = lift;
-    script.api.reset = reset;
-    draw();
-    // Hands-free dwell once per entry. Look away to re-arm.
-    var buttons = [script.eyeButton, script.liftButton, script.resetButton];
-    var current = -1,
-      elapsed = 0;
+    function move() {
+      s.x = s.x >= 80 ? -80 : Math.min(80, s.x + 40);
+      message = "";
+      draw();
+    }
+    function all() {
+      raise(audit(s).lift);
+    }
+    function slide() {
+      var dx = slidePlan(s);
+      if (dx === null) message = "No shift in range";
+      else {
+        s.boxes.forEach(function (b) {
+          b.x += dx;
+        });
+        message = dx ? "Shifted " + dx + " cm" : "Already clear";
+      }
+      draw();
+    }
+    var actions = [cycle, lift, reset, move, all, slide];
+    ["cycle", "lift", "reset", "move", "all", "slide"].forEach(
+      function (name, i) {
+        script.api[name] = actions[i];
+      },
+    );
+    script.api.calibrate = function (json) {
+      var parsed = JSON.parse(json);
+      var next = checkScene(parsed.version === 1 ? parsed.scene : parsed);
+      initial = duplicate(next);
+      reset();
+    };
+    script.api.readStudy = function () {
+      return JSON.stringify({ version: 1, scene: s, results: audit(s) });
+    };
+    if (script.studyJson) script.api.calibrate(script.studyJson);
+    else draw();
     script.createEvent("UpdateEvent").bind(function () {
       var t = script.camera.getTransform(),
         p = t.getWorldPosition();
@@ -137,8 +535,9 @@ if (
       var hit = -1,
         best = Math.cos(0.065);
       buttons.forEach(function (b, i) {
-        var dir = b.getTransform().getWorldPosition().sub(p).normalize();
-        var score = forward.dot(dir);
+        if (!b || b.enabled === false) return;
+        var dir = b.getTransform().getWorldPosition().sub(p).normalize(),
+          score = forward.dot(dir);
         if (score > best) {
           hit = i;
           best = score;
@@ -147,13 +546,21 @@ if (
       if (current !== hit) {
         current = hit;
         elapsed = 0;
+        script.status.text = summary + (message ? "\n" + message : "");
       }
       if (hit < 0 || elapsed < 0) return;
-      elapsed += getDeltaTime();
+      elapsed += Math.min(0.1, getDeltaTime());
       if (elapsed >= 1.2) {
         elapsed = -1;
-        [cycle, lift, reset][hit]();
-      }
+        actions[hit]();
+      } else
+        script.status.text =
+          summary +
+          "\n" +
+          labels[hit] +
+          "   " +
+          Math.floor((100 * elapsed) / 1.2) +
+          "%";
     });
   })();
 }

@@ -1,95 +1,197 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  />
-  <title>PersPecTives · Exhibit sightlines</title>
-  <link rel="stylesheet" href="style.css" />
-  <header>
-    <img alt="PersPecTives" src="Assets/PersPecTives.png" /><span
-      >Browser simulation</span
-    ><button id="help">How it works</button>
-  </header>
-  <main>
-    <div class="intro">
-      <div>
-        <small>GALLERY 01 &nbsp; / &nbsp; INSTALLATION STUDY</small>
-        <h1>Who can see the art?</h1>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PersPecTives · Gallery sightlines</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <img alt="PersPecTives" src="Assets/PersPecTives.png" /><span
+        >Exhibition design &nbsp; / &nbsp; Browser simulator</span
+      >
+      <button id="watch">Walkthrough</button
+      ><button id="help" aria-label="Field guide">Field guide <i>?</i></button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small>Study 01 &nbsp; / &nbsp; Sightlines</small>
+          <h1>What gets hidden?</h1>
+        </div>
+        <div class="actions">
+          <button id="undo" disabled>↶ Undo</button
+          ><button id="reset">Reset</button>
+        </div>
       </div>
-      <button id="reset">↺ &nbsp; Reset</button>
-    </div>
-    <section>
-      <article>
-        <div class="tabs">
-          <button id="room" aria-pressed="true">Spatial view</button
-          ><button id="visitor" aria-pressed="false">Visitor view</button>
+      <div id="tour" hidden>
+        <p id="story" role="status"></p>
+        <div>
+          <button id="prev">Back</button><button id="play">Pause</button
+          ><button id="next">Next</button><button id="leave">Exit</button>
         </div>
-        <svg
-          id="scene"
-          viewBox="0 0 760 490"
-          role="img"
-          aria-label="Visitor sightlines to an artwork behind a plinth"
-        ></svg>
-        <div class="legend">
-          <span>Visible</span><span>Obstructed</span><span id="measure"></span>
+      </div>
+      <div class="workspace">
+        <article>
+          <nav aria-label="Drawing mode">
+            <button id="room" aria-pressed="true">Elevation</button
+            ><button id="visitor" aria-pressed="false">Visitor view</button
+            ><button id="section" aria-pressed="false">Cutaway</button
+            ><button id="plan" aria-pressed="false">Plan</button>
+          </nav>
+          <div class="canvas">
+            <svg
+              id="scene"
+              viewBox="0 0 960 600"
+              role="img"
+              aria-label="Gallery projection"
+            ></svg>
+            <div id="plate">01</div>
+          </div>
+          <div class="caption">
+            <div>
+              <em>The Last Crossing</em
+              ><span>Digital print &nbsp; · &nbsp; 80 × 60 cm</span>
+            </div>
+            <div class="key">
+              <p id="legend"></p>
+              <button id="pin" aria-pressed="false">Locate canoe</button>
+            </div>
+          </div>
+        </article>
+        <aside>
+          <div aria-live="polite" aria-atomic="true">
+            <small>Visible surface</small>
+            <h2 id="score">—</h2>
+            <p id="note">Loading geometry…</p>
+          </div>
+          <div class="presets">
+            <button data-eye="95">95 cm</button
+            ><button data-eye="115">115 cm</button
+            ><button data-eye="160">160 cm</button>
+          </div>
+          <div id="sliders"></div>
+          <button id="fix" class="primary">Raise artwork</button>
+          <button id="calibrate">
+            Adjust gallery dimensions <span>+</span>
+          </button>
+        </aside>
+      </div>
+      <section class="audit">
+        <div>
+          <small>Study 02 &nbsp; / &nbsp; Approach</small>
+          <h3>Across the room</h3>
+          <p>
+            Pick a viewpoint to inspect it in the gallery. Each number is the
+            percentage of art in sight.
+          </p>
+          <label class="switch"
+            ><input type="checkbox" id="dwell" /> Select by hovering for 1.2
+            s</label
+          >
+          <span class="hint"
+            >Use a pointer or head mouse. Press Esc to stop.</span
+          >
         </div>
-      </article>
-      <aside>
-        <div aria-live="polite">
-          <small>ARTWORK VISIBLE</small>
-          <h2 id="score">—</h2>
-          <p id="note">Loading geometry…</p>
+        <div class="matrix">
+          <table>
+            <caption id="distance"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Eye</th>
+                <th scope="col">−80</th>
+                <th scope="col">−40</th>
+                <th scope="col">0</th>
+                <th scope="col">+40</th>
+                <th scope="col">+80</th>
+              </tr>
+            </thead>
+            <tbody id="compare"></tbody>
+          </table>
+          <p id="summary"></p>
         </div>
-        <div class="presets">
-          <button data-eye="95">95 cm</button
-          ><button data-eye="115">115 cm</button
-          ><button data-eye="160">160 cm</button>
+      </section>
+      <section class="decide">
+        <div>
+          <small>Study 03 &nbsp; / &nbsp; Adjustment</small>
+          <h3>Keep every view clear</h3>
+          <p id="decision"></p>
         </div>
-        <label
-          >Eye height <output for="eye"></output
-          ><input id="eye" type="range" min="80" max="190" value="115"
+        <div>
+          <button id="all" class="primary"></button><button id="shift"></button>
+          <p class="hint">
+            Includes the current eye position and all 15 samples. Check physical
+            clearances before moving anything.
+          </p>
+        </div>
+      </section>
+      <footer>
+        <button id="save">Save study ↓</button
+        ><label class="file"
+          >Open study ↑<input
+            type="file"
+            accept=".json,application/json"
+            id="open"
         /></label>
-        <label
-          >Artwork bottom <output for="base"></output
-          ><input id="base" type="range" min="70" max="180" value="80"
-        /></label>
-        <label
-          >Plinth height <output for="top"></output
-          ><input id="top" type="range" min="60" max="125" value="110"
-        /></label>
-        <button id="fix">Raise artwork</button>
-      </aside>
-    </section>
-    <footer>
-      <b>Compare eye heights</b>
-      <div id="compare"></div>
-    </footer>
-    <p class="fine">
-      Modeled dimensions only. Check the actual installation with visitors
-      before making decisions.
-    </p>
-  </main>
-  <dialog>
-    <small>QUICK START</small>
-    <h2>Change your viewpoint</h2>
-    <p>
-      Choose an eye height. Follow the dashed rays to see where the plinth
-      blocks the artwork. Switch to Visitor view to look straight at the exhibit
-      from that height.
-    </p>
-    <p>
-      Raise the artwork or lower the plinth, then compare all three example
-      heights. The suggested lift clears the current viewpoint only.
-    </p>
-    <p>
-      The artwork is 80 × 60 cm, 2 m away. A solid 100 cm wide plinth spans
-      90–140 cm from the viewer. The percentage measures visible surface area in
-      this simplified scene.
-    </p>
-    <form method="dialog"><button>Got it</button></form>
-  </dialog>
-  <noscript>Enable JavaScript to run this offline simulation.</noscript>
-  <script src="Assets/PersPecTives.js"></script>
-  <script src="app.js"></script>
+        <span id="report" role="status"
+          >Local files only. No camera or network required.</span
+        >
+      </footer>
+    </main>
+    <dialog id="guide" aria-labelledby="guideName">
+      <small>Field guide</small>
+      <h3 id="guideName">Follow the light.</h3>
+      <p>
+        <b>Elevation</b> maps hidden regions directly onto the art with diagonal
+        lines. <b>Visitor view</b> shows how the actual shapes overlap.
+        <b>Cutaway</b> traces rays through the plinth. Dashed rays are blocked.
+        In <b>Plan</b>, drag A or B horizontally, or drag the eye to change
+        position and wall distance. Use sliders and gallery dimensions for the
+        keyboard equivalents.
+      </p>
+      <p>
+        Adjust eye height and lateral position. Each is a measurement, not a
+        category of visitor. Try 95 cm, then compare a raised print with a
+        shifted plinth using Undo.
+      </p>
+      <p>
+        Use Tab to navigate, arrows on sliders and Enter on buttons. Optional
+        hover selection works on view modes, preset heights, sampled positions
+        and adjustment buttons. Leave the target to rearm. Escape stops hover
+        selection.
+      </p>
+      <p>
+        Use the centre of the artwork on the floor as your origin. Measure depth
+        outward along the wall normal. Positive offsets are to the right when
+        facing the art. The calculation assumes level floors and solid
+        rectangular plinths. This tool cannot assess accessibility compliance,
+        legibility or glare.
+      </p>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settingsName">
+      <small>Calibration &nbsp; / &nbsp; cm</small>
+      <h3 id="settingsName">Measure the room</h3>
+      <p>
+        From the wall directly below the print, measure outward to the back of
+        each plinth. Use negative centres for positions left of the print.
+      </p>
+      <form id="calibration">
+        <div id="details"></div>
+        <label class="switch"
+          ><input type="checkbox" id="second" /> Include a second plinth</label
+        >
+        <fieldset id="extra" hidden><legend>Plinth B</legend></fieldset>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary">Apply dimensions</button>
+        </div>
+      </form>
+    </dialog>
+    <noscript>Enable JavaScript for this offline model.</noscript>
+    <script src="Assets/PersPecTives.js"></script>
+    <script src="gallery.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

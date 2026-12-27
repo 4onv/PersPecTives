@@ -17,9 +17,9 @@ with sync_playwright() as pw:
             return page.locator("#score").inner_text()
         assert score()=="53.6%",score()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.screenshot(path=f"/tmp/persp264ae6-{w}.png",full_page=True)
+        assert page.locator("#scene").is_visible()
         click("#help")
-        click("dialog button")
+        click("#guide button")
         click("#visitor")
         assert page.locator("#visitor").get_attribute("aria-pressed")=="true"
         click("#fix")

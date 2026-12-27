@@ -10,6 +10,14 @@ for (let e = 80; e <= 190; e += 2)
   for (let b = 70; b <= 180; b += 2)
     for (let t = 60; t <= 125; t++) {
       const m = measure(e, b, t);
+      const projected = measure.measure({
+        ...measure.gallery(),
+        eye: e,
+        base: b,
+        boxes: [{ ...measure.gallery().boxes[0], top: t }],
+      });
+      assert.equal(projected.visible, m.visible);
+      assert.equal(projected.lift, m.lift);
       const clears = (y) =>
         [90, 140].every((d) => e * 200 + (y - e) * d > t * 200);
       assert(clears(b + m.lift));

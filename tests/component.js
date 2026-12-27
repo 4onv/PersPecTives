@@ -59,10 +59,33 @@ const scene = {
     };
   },
 };
+let meshCount = 0;
+class Builder {
+  appendVerticesInterleaved(a) {
+    assert(a.every(Number.isFinite));
+    this.length = a.length / 8;
+  }
+  appendIndices(a) {
+    assert(a.every((i) => i >= 0 && i < this.length));
+    this.count = a.length;
+  }
+  isValid() {
+    return this.count % 3 === 0;
+  }
+  getMesh() {
+    return {};
+  }
+  updateMesh() {
+    meshCount++;
+  }
+}
 vm.runInNewContext(
   fs.readFileSync(require.resolve("../Assets/PersPecTives"), "utf8"),
   {
     script,
+    MeshBuilder: Builder,
+    MeshTopology: { Triangles: 1 },
+    MeshIndexType: { UInt16: 1 },
     global: { scene },
     vec3: Vector,
     vec4: Vector,
@@ -78,7 +101,7 @@ const start = script.status.text,
   count = live;
 assert.match(start, /53.6%/);
 dwell(0, 5);
-assert.equal(script.status.text, start);
+assert.match(script.status.text, /53.6%/);
 dwell(0, 15);
 assert.match(script.status.text, /100%/);
 dwell(-1, 40);
@@ -88,4 +111,32 @@ assert.equal(script.status.text, start);
 assert.equal(live, count);
 console.log(
   "Mocked component passed dwell, lift, latch, cycle, reset and object count",
+);
+assert(meshCount > 4);
+const api = script.api,
+  get = () => JSON.parse(api.readStudy());
+api.move();
+assert.equal(get().scene.x, 40);
+api.all();
+assert.equal(get().results.worst, 100);
+api.reset();
+api.slide();
+assert.equal(get().results.worst, 100);
+api.reset();
+let newScene = get();
+newScene.scene.boxes.push({ ...newScene.scene.boxes[0], x: 50, top: 120 });
+api.calibrate(JSON.stringify(newScene));
+api.cycle();
+api.reset();
+assert.equal(get().scene.boxes.length, 2);
+assert.throws(() => api.calibrate('{"eye":null}'));
+assert.equal(get().scene.boxes.length, 2);
+for (let i = 0; i < 120; i++) {
+  api.move();
+  api.cycle();
+  api.reset();
+}
+assert(live <= 10);
+console.log(
+  "Calibration, mesh indices, 120 interaction loops and node reuse passed",
 );

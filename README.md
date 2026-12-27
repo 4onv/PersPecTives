@@ -1,44 +1,44 @@
 <img src="Assets/PersPecTives.png" width="290" alt="PersPecTives">
 
-# PersPecTives
+# What gets hidden?
 
-An exhibit installer can see the whole print from one spot and miss how much the plinth hides from another visitor. Try different eye heights, trace the obstruction, then change the mount.
+An installer can see a canoe in a print. From a lower eye position the same canoe disappears behind a plinth. PersPecTives lets an exhibition team trace that obstruction and compare two changes before rehanging the work.
 
-**Status** — Working offline browser simulator and portable, unverified Lens Studio JavaScript component. No native scene, .esproj, CLAD build, LEAF results or Lens Studio Preview recording yet. This repository alone cannot serve as a Round 3 submission.
+**Try the browser study.** Download this repository as a ZIP, extract it and open **index.html**. No build, account, camera, external requests or server. Choose **Walkthrough** for the seven-scene tour. With reduced motion enabled use Next to advance. Exit restores your own measurements.
 
-## Try it in a minute
+**Native status.** This repository includes unverified Lens Studio JavaScript, an original print texture and a unit mesh. The required SPECS Base Template scene, official planning interview, CLAD/MCP build, LEAF run and native Preview recording are outstanding. This is not a completed Devpost entry. [Native integration and acceptance checks](devpost/native-workflow.md)
 
-Extract the entire archive and open **index.html** in a modern browser. There is no install, camera access, server, account, analytics or external asset request.
+## Try a layout
 
-1. Switch to **Visitor view**. At the initial eye height of 115 cm, 53.6% of the artwork is visible.
-2. Choose 160 cm and then 95 cm. The visible share drops from 85.7% to 19.4%.
-3. Return to **Spatial view**. Dashed rays and striped artwork identify the obstruction. Press **Raise artwork** at 95 cm. The lower edge moves from 80 to 129 cm. All three example heights now clear.
-4. Try the extreme case. Set the eye height to 80 cm and the plinth to 125 cm. The mount cannot clear it within the modeled range. Lower the plinth and try again. Reset restores the original scene.
+1. Choose **Visitor view**, then compare 160 and 95 cm. Locate the canoe to see its anchor through the obstruction. The marker is an annotation. The printed canoe stays behind the plinth.
+2. **Elevation** hatches the hidden surface. **Cutaway** traces twelve representative rays. **Plan** lets you drag the eye or move a plinth laterally. The two plan axes use different display scales.
+3. Under **Adjust gallery dimensions**, measure from the wall below the centre of the print. Positive x points right when facing it. Enter the visitor's perpendicular wall distance, each plinth's centre offset, width, gap behind it, depth and height. All measurements use whole centimetres. A second plinth can overlap the first in projection.
+4. Select any of the 15 positions in the comparison table to inspect that view. **Raise by** fixes only the selected eye. The two actions under **Keep every view clear** consider that eye and all 15 points. Undo compares alternatives. Reset returns to the reference gallery.
+5. Save a local JSON study for a colleague. Reopening it validates dimensions and recomputes all results. No visitor identities or images are stored.
 
-Use Tab and Enter for buttons and arrow keys for sliders. The eye heights illustrate positions, not population averages or disability categories.
+The default view is **53.6%** clear at 115 cm. Raising by 28 cm clears this eye but leaves the 95 cm centre at 66.1%. From the initial state either raise the print **49 cm** or translate the plinth **113 cm right** to clear the 15 samples and current eye. The alternative matters when the wall mount cannot move.
 
-## Geometry
+## Interaction
 
-The print spans 80 × 60 cm at 200 cm from a centered viewer. A 100 cm wide solid plinth covers depths 90 through 140 cm. Every modeled horizontal ray falls within its width. At depth d a line to print height y passes at eye + (y − eye) × d / 200. Because this is linear, checking the two ends of the depth interval suffices. The larger of the two clearance thresholds determines the exact hidden height. The lift leaves positive clearance at whole-centimetre resolution. Twelve illustrative rays sample the print independently of the percentage.
+Tab moves focus. Enter activates buttons. Arrow keys adjust sliders. Numeric calibration duplicates the drag controls. A pointer or head mouse can activate the presets, viewpoint cells, view modes and adjustment buttons with a 1.2-second hover. Enable it under the matrix, leave to cancel and use Escape to stop. This browser feature has no eye tracking. Warm hatching, dash patterns, numbers and text complement color. The animated tour pauses in a hidden tab and starts in manual mode when reduced motion is requested.
 
-The spatial diagram draws rays through the plinth for inspection. Visitor view projects the front and top faces from the selected eye with automatic framing. Only the print area counts. The frame, lateral offsets, crowds, refraction and room measurements are outside the model. Validate the actual exhibit with visitors. This is a design aid, not a compliance determination.
+## Engineering and evidence
 
-## Reproduce checks
+- [Architecture, equations, independent checks and known limits](ARCHITECTURE.md)
+- [Scene direction, references and 85-second demonstration](devpost/prototype-notes.md)
+- [Official Round 3 rules](https://learn-specs.devpost.com/rules) and [setup](https://learn-specs.devpost.com/resources)
 
-Run from the extracted directory with Node.js 22+ and Python 3.12 in a virtual environment.
+Run the suite with Node 22+ and Python 3.12 from the repository root. The app has no runtime dependencies. These commands install test tools only, in a separate working environment.
 
 ```sh
-node tests/geometry.js
-node tests/component.js
 python -m pip install playwright==1.62.0
 python -m playwright install chromium
-python tests/browser.py
+npm install --prefix ../perspectives-tools --ignore-scripts axe-core@4.11.1
+AXE_PATH=../perspectives-tools/node_modules/axe-core/axe.min.js SHOWCASE=../captures sh tests/run.sh
 ```
 
-Set CHROMIUM to an existing Chromium executable to skip the browser download. Browser tests open index.html from disk, exercise desktop and emulated touch controls, and check the missing-geometry failure state. Component tests use local doubles for Snap APIs. They cannot verify runtime bindings, rendering, targeting or comfort on device.
+If Chromium is already available set CHROMIUM to its absolute executable path and skip the browser download. Windows users can run the shell script with Git Bash or run the listed Node and Python tests individually. Omitting AXE_PATH skips axe. The optional tests/artwork.py renderer regenerates Assets/Crossing.png from the original procedural drawing. Run that renderer only in a working copy if you want to replace the texture.
 
-## Native continuation and authorship
+## Credits
 
-See [planning notes](devpost/prototype-notes.md) and [native workflow](devpost/native-workflow.md). The shared model and candidate Lens component live in Assets/PersPecTives.js. The browser adds two projections, continuously adjustable dimensions and a three-height comparison. The proposed Lens uses discrete presets and hands-free controls.
-
-Kun selected the concept and name and supplied the logo. OpenAI Codex authored the prototype code, original scene geometry, illustrative artwork, tests and working notes with AI assistance. No inference runs inside the simulator. No organizer skill files, vendor libraries or third-party assets are bundled. The official planning interview and native build remain open.
+Kun selected PersPecTives and provided the revised integrated wordmark. OpenAI Codex authored the implementation, generated the procedural landscape, scene and cube, and wrote the tests and working notes. No AI inference runs in the simulator. The public project contains no third-party design files or downloaded gallery images. See the design notes for inspiration and limits. The official skill pack reached its missing-project setup check. Its interview and approval are still pending.
