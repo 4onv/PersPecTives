@@ -33,10 +33,11 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         p=browser.new_page(viewport={"width":1440,"height":950},reduced_motion="reduce")
         p.goto(url)
         p.wait_for_selector("#perspective:visible")
+        # Keep P1 at +20 and P2 at centre, matching the printed example.
+        p.click("#pinView")
         p.locator("#x").fill("0")
         p.click("#pinView")
         p.locator("#x").fill("20")
-        p.click("#pinView")
         p.click("#saveRevision")
         p.click("#createBook")
         p.wait_for_selector("#privateKey:visible")
@@ -52,6 +53,13 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
             snap(.08)
         assert p.inner_text("#score")=="76.7%"
         snap(3.2)
+        chapter("At a 160 cm eye height, the canoe returns. The lower line still fails.")
+        p.select_option("#quickEye","160")
+        assert p.inner_text("#score")=="100%" and "fails" in p.inner_text("#exception")
+        snap(2.36)
+        p.select_option("#quickEye","95")
+        assert p.inner_text("#score")=="76.7%"
+        snap(1.10)
         chapter("At this eye height, the divider hides the canoe along an 11 cm stretch.")
         p.click("#room")
         snap(3.8)
@@ -120,7 +128,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     for i,(start,text) in enumerate(titles):
         end=titles[i+1][0] if i+1<len(titles) else duration+1
         (d/f"title{i}").write_text(text)
-        vf.append(f"drawtext=textfile=title{i}:font='DejaVu Serif':fontsize=29:fontcolor=white:x=52:y=1003:enable='gte(t,{start:.3f})*lt(t,{end:.3f})'")
+        vf.append(f"drawtext=textfile=title{i}:expansion=none:font='DejaVu Serif':fontsize=29:fontcolor=white:x=52:y=1003:enable='gte(t,{start:.3f})*lt(t,{end:.3f})'")
     vf.append("format=yuv420p")
-    subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-f","concat","-i","frames.txt","-t",f"{duration:.3f}","-vf",",".join(vf),"-an","-c:v","libx264","-threads","3","-crf","17","-movflags","+faststart",str(film)],cwd=d,check=True)
+    encoded=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-f","concat","-i","frames.txt","-t",f"{duration:.3f}","-vf",",".join(vf),"-an","-c:v","libx264","-threads","3","-crf","17","-movflags","+faststart",str(film)],cwd=d,check=True,stderr=subprocess.PIPE,text=True)
+    # Filters can log errors and still let ffmpeg exit successfully.
+    if encoded.stderr.strip():
+        raise RuntimeError(encoded.stderr)
     print(len(frames),"captured browser frames",round(duration,2),"seconds before frame rounding")
