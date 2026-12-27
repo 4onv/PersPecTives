@@ -94,3 +94,32 @@ for (const s of fixtures) {
   }
 }
 console.log("2400 continuous lift feasibility and minimality checks passed");
+
+// Independent closed-form boundary values for the portable fixture.
+// The ray reaches the top at z/D = 32/35 for the canoe, 19/22 for
+// the bottom edge. The nearest face sits at 11/12. Contact counts.
+const fixture = require("../native/narrow-divider.json").scene;
+assert.deepEqual(fixture, special);
+for (const [whole, left, right] of [
+  [false, 160 / 11, 817 / 32],
+  [true, 166 / 19, 626 / 19],
+]) {
+  const [[a, b]] = k.bands(fixture, whole).blocked;
+  assert(Math.abs(a - left) < 1e-10 && Math.abs(b - right) < 1e-10);
+  for (const [boundary, sign] of [[left, -1], [right, 1]]) {
+    for (const delta of [-1e-6, 0, 1e-6]) {
+      const x = boundary + sign * delta;
+      const m = k.measure({ ...fixture, x });
+      assert.equal(whole ? m.lift > 0 : m.blocked(-4, 130), delta <= 0);
+    }
+  }
+}
+// At x=20 the near face shadows all 80 cm up to y=131.
+for (const base of [117, 131, 132]) {
+  const t = { ...fixture, base };
+  const m = k.measure(t);
+  assert.equal(m.area, 80 * Math.max(0, 131 - base));
+  assert.equal(m.lift, 132 - base);
+  assert.equal(k.corridor(t), m.lift);
+}
+console.log("Exact divider endpoints, adjacent rays and 131 cm touch passed");

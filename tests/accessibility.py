@@ -18,5 +18,22 @@ with sync_playwright() as pw:
             checks.extend(bad)
             page.keyboard.press("Escape")
         page.close()
+    # axe misses keyboard targets hidden behind a sticky article.
+    for w,h in [(320,685),(390,844),(520,670)]:
+        p=browser.new_page(viewport=dict(width=w,height=h),offline=True,reduced_motion="reduce")
+        p.goto((root/"index.html").as_uri())
+        p.select_option("#case","2")
+        p.click("#watch")
+        p.keyboard.press("Escape")
+        for key in ["Tab"]*23+["Shift+Tab"]*23:
+            p.keyboard.press(key)
+            covered=p.evaluate("""()=>{
+              const e=document.activeElement, r=e.getBoundingClientRect();
+              const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              if(e!==document.body&&!e.contains(top))return e.outerHTML.slice(0,140);
+            }""")
+            assert not covered,(w,key,covered)
+        p.close()
+        print(w,"forward and reverse keyboard focus visible")
     browser.close()
     assert not checks

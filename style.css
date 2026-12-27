@@ -772,7 +772,7 @@ select:focus-visible {
   min-height: 13vh;
 }
 .presenting #plate:before {
-  content: "Browser study    /    ";
+  content: "Browser simulator   /   ";
 }
 @media (min-width: 841px) and (max-width: 1100px) {
   .intro h1 {
@@ -880,6 +880,8 @@ select:focus-visible {
     z-index: 3;
     background: var(--paper);
   }
+  /* A pinned illustration must never cover a keyboard-focused control. */
+  body:not(.presenting) .workspace:has(aside :focus-visible) article,
   body:not(.presenting) .workspace article:has(#scene.plan) {
     position: static;
   }

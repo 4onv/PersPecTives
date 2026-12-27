@@ -107,7 +107,10 @@ function perspective(state, mark) {
     canvas.addEventListener(
       "webglcontextlost",
       () => {
-        canvas.hidden = true;
+        // The SVG under the canvas may still show a prior study or mode.
+        optics = () => false;
+        if (mode !== "visitor") return;
+        render();
         $("legend").textContent =
           "Parallel image plane · WebGL interrupted. Reload to retry.";
       },
@@ -523,11 +526,11 @@ const sequence = [
     160,
     80,
     0,
-    "From 160 cm up, the canoe is just above the plinth.",
+    "Hanging a print? At 160 cm eye height, the canoe is visible.",
   ],
   ["visitor", 95, 80, 0, "Lower the eye to 95 cm. The canoe disappears."],
-  ["room", 95, 80, 0, "The diagonal marks show how much of the print is lost."],
-  ["section", 95, 80, 0, "Follow the dashed rays through the plinth."],
+  ["room", 95, 80, 0, "The stripes mark the hidden 80.6% of the print."],
+  ["section", 95, 80, 0, "Dashed sightlines hit the plinth. Solid ones pass above it."],
   [
     "visitor",
     95,
@@ -554,7 +557,7 @@ const sequence = [
     95,
     117,
     18,
-    "A narrow divider clears all 15 checks. Look at the canoe from the centre.",
+    "New layout. All 15 checks pass. Can you still lose the canoe?",
   ],
   [
     "visitor",
@@ -568,7 +571,7 @@ const sequence = [
     95,
     132,
     18,
-    "Raise the print 15 cm. The entire viewing line now clears at 95 cm.",
+    "Raise the print 15 cm. The entire viewing line clears at 95 cm, all 2.4 m.",
   ],
 ];
 let tour = null,

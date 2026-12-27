@@ -13,8 +13,15 @@ with sync_playwright() as pw:
       const w=canvas.width=240,h=canvas.height=150;
       const pixels=new Uint8Array(w*h*4);
       let checked=0,errors=0,badEdges=0,scenes=0,ms=[];
-      for(const [,original] of installations)for(const x of [-112,-48,0,72,120])for(const eye of [95,160]){
-        const trial={...original,x,eye},m=measureScene(trial);
+      const cases=[];
+      for(const [,original] of installations)for(const x of [-112,-48,0,72,120])for(const eye of [95,160])
+        cases.push({...original,x,eye});
+      // Test on both sides of each rational endpoint, and at the mount limit for clearance.
+      for(const x of [8,9,14,15,20,25,26,32,33,160/11,817/32,166/19,626/19])
+        cases.push({...installations[2][1], x});
+      for(const base of [131,132])cases.push({...installations[2][1],base});
+      for(const trial of cases){
+        const {x,eye}=trial,m=measureScene(trial);
         const yaw=Math.atan2(-x,trial.distance);
         const pitch=Math.atan2(trial.base+30-eye,Math.hypot(x,trial.distance));
         const t=performance.now();
@@ -33,10 +40,21 @@ with sync_playwright() as pw:
           if(inside){checked++;if(m.blocked(X,Y)!==(pixels[offset+1]===255))errors++;}
         }
       }
-      return {scenes,checked,errors,badEdges,medianReadbackMs:ms.sort((a,b)=>a-b)[15]};
+      return {scenes,checked,errors,badEdges,medianReadbackMs:ms.sort((a,b)=>a-b)[Math.floor(ms.length/2)]};
     }""")
     print(data)
     assert data['checked']>100000 and data['errors']<=5 and data['badEdges']<=5
+    # A lost context must not expose the previous layout or mode.
+    p.click("#section")
+    p.select_option("#case","2")
+    p.wait_for_selector("#perspective:visible")
+    p.evaluate("document.querySelector('#perspective').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector("#perspective", state="hidden")
+    assert p.get_attribute("#scene","aria-label").startswith("visitor • 76.7%")
+    p.click("#rail")
+    assert p.get_attribute("#scene","aria-label").startswith("visitor • 100%")
+    p.click("#undo")
+    assert p.get_attribute("#scene","aria-label").startswith("visitor • 76.7%")
     q=browser.new_page(offline=True)
     q.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
     q.goto(p.url)

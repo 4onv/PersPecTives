@@ -150,8 +150,12 @@ function measureScene(s) {
     mask: mask,
     lift: Math.max(0, Math.floor(peak - s.base + 1e-9) + 1),
     blocked: function (x, y) {
-      var l = winner(x);
-      return !!l && at(l, x) >= y - 1e-9;
+      // Projected endpoints can drift a few ulps past a touching ray.
+      // Clamp at contact only. Never expand the integrated surface.
+      return edges.some(function (l) {
+        return x >= l.lo - 1e-9 && x <= l.hi + 1e-9 &&
+          at(l, Math.max(l.lo, Math.min(x, l.hi))) >= y - 1e-9;
+      });
     },
   };
 }

@@ -6,3 +6,7 @@ Library/
 node_modules/
 __pycache__/
 .DS_Store
+# Lens Studio writes local MCP credentials for supported editors.
+.codex/config.toml
+.cursor/mcp.json
+.vscode/mcp.json

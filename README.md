@@ -6,7 +6,7 @@ An installer can see a canoe in a print. From a lower eye position the same cano
 
 **Try the browser study.** Download this repository as a ZIP, extract it and open **index.html**. No build, account, camera, external requests or server. Choose **Walkthrough** for the ten-scene tour. With reduced motion enabled use Next to advance. Exit restores your own measurements.
 
-**Native status.** This repository includes unverified Lens Studio JavaScript, an original print texture and a unit mesh and a [Khronos-validated glTF control rig](native/README.md). The required SPECS Base Template scene, official planning interview, CLAD/MCP build, LEAF run and native Preview recording are outstanding. This is not a completed Devpost entry. [Native integration and acceptance checks](devpost/native-workflow.md)
+**Native status.** This repository includes unverified Lens Studio JavaScript, an original print texture and a unit mesh and a [Khronos-validated glTF control rig](native/README.md). The required SPECS Base Template scene, official planning interview, CLAD/MCP build, LEAF run and native Preview recording are outstanding. This is not a completed Devpost entry. [Round 3 setup and evidence checklist](devpost/round-3.md) · [Native acceptance checks](devpost/native-workflow.md)
 
 ## Find a blind spot in 30 seconds
 

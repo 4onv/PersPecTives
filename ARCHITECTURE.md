@@ -47,16 +47,16 @@ Run tests/run.sh for the reproducible checks. Results below are observations fro
 | spatial.js | Seed 24891, 5,000 two-solid scenes, mirrored order and union monotonicity, 200,000 three-axis line-segment versus box checks, 0 disagreements |
 | spatial.js | 100 partially hidden scenes, 320 × 240 midpoint raster each. Worst absolute deviation from analytic area was 0.207 percentage points across 7.68 million rays |
 | spatial.js | 150 exhaustive shift comparisons, coincident obstacles, exact tangency, bad dimensions and invalid numbers |
-| bands.js | 1,156,800 checks against a separate depth inequality oracle across 2,400 two-box scenes and 241 offsets for each target. Zero disagreements. 2,400 lift feasibility and minimality checks using the interval solver. One Node run took 100 ms for 96,000 interval unions |
-| optics.py | 30 Chromium WebGL scenes, 216,553 print pixels, zero classification disagreements with CPU checks. Median 8.4 ms diagnostic readback at 240 × 150. This includes synchronization and does not measure frame rate |
+| bands.js | 1,156,800 checks against a separate depth inequality oracle across 2,400 two-box scenes and 241 offsets for each target. Zero disagreements. 2,400 lift feasibility and minimality checks using the interval solver. One Node run took 45 ms for 96,000 interval unions |
+| optics.py | 45 Chromium WebGL scenes including rational divider boundaries and the last failing mount height, 367,215 print pixels, zero classification disagreements with CPU checks. Median 10 ms diagnostic readback at 240 × 150. This includes synchronization and does not measure frame rate |
 | report.py | Offline report export, continuous solution, undo and tour restoration at 320, 390 and 1440 px |
 | rig.js | Nine named nodes, six controls with separated initial dwell cones. Khronos glTF validator 2.0.0-dev.3.10 returned zero errors and warnings. Snap import is pending |
 | projection.py | Chromium SVG polygon fill checks across 105 visitor views on a 160 × 120 grid. Largest area deviation was 0.484 percentage points. This measures sampling difference, not a bound on model uncertainty |
 | component.js and anchor.js | API doubles only. Mesh indices and finite vertices, node reuse, calibration, dwell, 120 action cycles, rotation and explicit re-placement |
 | browser.py, workflow.py and drag.py | Real local file in Chromium. Keyboard and emulated touch, 320–1440 px, out-of-range dimensions, missing assets, reversible plan movement, save/load, rejected JSON, reduced motion, tour controls and dwell cancellation |
-| accessibility.py | axe-core WCAG 2.0/2.1 A and AA rules on main, calibration and tour in two viewports. Automated coverage is incomplete |
+| accessibility.py | axe-core WCAG 2.0/2.1 A and AA rules on main, calibration and tour in two viewports. Zero reported violations. Bidirectional Tab checks cover mobile focus at widths of 320, 390 and 520 px. Automated coverage is incomplete |
 
-The workflow test prints the median and 95th percentile of 100 successive input handlers, including SVG DOM updates. One run measured 0.5 ms median and 4.5 ms at the 95th percentile. These timings exclude painting, native rendering and GPU work. Re-run on target hardware.
+The workflow test prints the median and 95th percentile of 100 successive input handlers, including SVG DOM updates. One run measured 0.5 ms median and 1.5 ms at the 95th percentile. These timings exclude painting, native rendering and GPU work. Re-run on target hardware.
 
 ## Boundaries and failure handling
 

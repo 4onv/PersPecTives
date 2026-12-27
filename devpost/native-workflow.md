@@ -2,6 +2,8 @@
 
 **No native pass is claimed.** Lens Studio and its MCP server were unavailable on the Linux host. The Windows environment had insufficient working space. The official [plan-lens prerequisite check](https://github.com/challengepost/learn-specs/tree/5d8bc0800346d38e468c29b15afcb7ca92280005) stopped before interview because there was no .esproj. The notes here cannot replace the generated brief. No project manifest, Preview capture or LEAF log has been fabricated.
 
+[Exact menu paths, plugin commands and submission gates](round-3.md)
+
 ## Official build order
 
 1. Use a supported machine with sufficient working storage and [Lens Studio 5.25+](https://lensstudio.com/download). Create a fresh SPECS Base Template and save it **outside** this working tree. Keep it open. Follow the [official Codex CLAD setup](https://docs.lensstudio.com/build-with-ai/clad/set-up/codex) and [event instructions](https://learn-specs.devpost.com/resources). Start Codex from the saved project directory and confirm lens-studio in /mcp and ls-clad in /plugins.
@@ -20,7 +22,7 @@ Use the [glTF import kit and source audit](../native/README.md) first. The follo
 - For mouse-driven Preview and LEAF use SIK interactables on the same targets. Wire the component press(index) gate in order from 0 through 5. Verify the mixed SIK and dwell latch in both event orders. Native SIK bindings are pending CLAD. Use a separate deliberate place action to re-anchor the whole group.
 - Leave studyJson blank for the reference gallery, or paste a browser export as a single JSON string. calibrate(json) resets the current session to that scene. readStudy() returns serialized dimensions and recomputed results. Confirm the input size limit before importing through Inspector. Use valid app exports. No filesystem access is required by the component.
 
-[Snap MeshBuilder](https://developers.snap.com/lens-studio/api/lens-scripting/classes/Built-In.MeshBuilder) describes the geometry upload. Each edit rebuilds the meshes while reusing scene nodes. Profile allocation, depth fighting, texture blending and narrow-field placement in the actual runtime. The desktop tests cannot establish any of these properties.
+[Snap MeshBuilder](https://docs.lensstudio.com/api/lens-scripting/MeshBuilder) describes the geometry upload. Each edit rebuilds the meshes while reusing scene nodes. Profile allocation, depth fighting, texture blending and narrow-field placement in the actual runtime. The desktop tests cannot establish any of these properties.
 
 ## Acceptance record to collect
 
