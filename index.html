@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>PersPecTives · Exhibit sightlines</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <img alt="PersPecTives" src="Assets/PersPecTives.png" /><span
+      >Browser simulation</span
+    ><button id="help">How it works</button>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <small>GALLERY 01 &nbsp; / &nbsp; INSTALLATION STUDY</small>
+        <h1>Who can see the art?</h1>
+      </div>
+      <button id="reset">↺ &nbsp; Reset</button>
+    </div>
+    <section>
+      <article>
+        <div class="tabs">
+          <button id="room" aria-pressed="true">Spatial view</button
+          ><button id="visitor" aria-pressed="false">Visitor view</button>
+        </div>
+        <svg
+          id="scene"
+          viewBox="0 0 760 490"
+          role="img"
+          aria-label="Visitor sightlines to an artwork behind a plinth"
+        ></svg>
+        <div class="legend">
+          <span>Visible</span><span>Obstructed</span><span id="measure"></span>
+        </div>
+      </article>
+      <aside>
+        <div aria-live="polite">
+          <small>ARTWORK VISIBLE</small>
+          <h2 id="score">—</h2>
+          <p id="note">Loading geometry…</p>
+        </div>
+        <div class="presets">
+          <button data-eye="95">95 cm</button
+          ><button data-eye="115">115 cm</button
+          ><button data-eye="160">160 cm</button>
+        </div>
+        <label
+          >Eye height <output for="eye"></output
+          ><input id="eye" type="range" min="80" max="190" value="115"
+        /></label>
+        <label
+          >Artwork bottom <output for="base"></output
+          ><input id="base" type="range" min="70" max="180" value="80"
+        /></label>
+        <label
+          >Plinth height <output for="top"></output
+          ><input id="top" type="range" min="60" max="125" value="110"
+        /></label>
+        <button id="fix">Raise artwork</button>
+      </aside>
+    </section>
+    <footer>
+      <b>Compare eye heights</b>
+      <div id="compare"></div>
+    </footer>
+    <p class="fine">
+      Modeled dimensions only. Check the actual installation with visitors
+      before making decisions.
+    </p>
+  </main>
+  <dialog>
+    <small>QUICK START</small>
+    <h2>Change your viewpoint</h2>
+    <p>
+      Choose an eye height. Follow the dashed rays to see where the plinth
+      blocks the artwork. Switch to Visitor view to look straight at the exhibit
+      from that height.
+    </p>
+    <p>
+      Raise the artwork or lower the plinth, then compare all three example
+      heights. The suggested lift clears the current viewpoint only.
+    </p>
+    <p>
+      The artwork is 80 × 60 cm, 2 m away. A solid 100 cm wide plinth spans
+      90–140 cm from the viewer. The percentage measures visible surface area in
+      this simplified scene.
+    </p>
+    <form method="dialog"><button>Got it</button></form>
+  </dialog>
+  <noscript>Enable JavaScript to run this offline simulation.</noscript>
+  <script src="Assets/PersPecTives.js"></script>
+  <script src="app.js"></script>
+</html>

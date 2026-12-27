@@ -1,0 +1,275 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f8fc;
+  color: #102342;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+header,
+.intro,
+.legend,
+footer,
+#compare,
+.tabs,
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #dde3ee;
+  padding: 6px max(4vw, (100% - 1180px)/2);
+  font-size: 13px;
+  color: #53657c;
+}
+img {
+  width: 174px;
+  margin-right: auto;
+}
+main {
+  width: min(92%, 1180px);
+  margin: 32px auto;
+}
+small {
+  font: 700 12px monospace;
+  color: #244cc7;
+  letter-spacing: 1.1px;
+}
+h1,
+h2 {
+  letter-spacing: -0.045em;
+  margin: 0;
+  line-height: 1.2;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 47px);
+  margin-top: 6px;
+}
+.intro {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+button {
+  border: 1px solid #d3dce9;
+  background: white;
+  color: #142943;
+  border-radius: 10px;
+  min-height: 42px;
+  font: 600 14px system-ui;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+button:hover {
+  border-color: #264aff;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ff943b;
+  outline-offset: 3px;
+}
+button[aria-pressed="true"],
+#fix,
+dialog button {
+  background: #1743e3;
+  color: white;
+  border-color: transparent;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+}
+article,
+aside,
+footer,
+dialog {
+  border: 1px solid #dce3f0;
+  border-radius: 20px;
+  background: white;
+}
+article {
+  background: radial-gradient(ellipse at 55% 23%, white, #e4ebfa);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.tabs {
+  margin: 20px 20px 0;
+  gap: 6px;
+}
+svg {
+  width: 100%;
+  display: block;
+}
+.legend {
+  padding: 16px 22px;
+  font-size: 13px;
+  background: #ffffffa8;
+  flex-wrap: wrap;
+}
+.legend span:first-child:before,
+.legend span:nth-child(2):before {
+  content: "";
+  display: inline-block;
+  border-top: 3px solid #1743e3;
+  width: 20px;
+  margin: 0 7px 3px 0;
+}
+.legend span:nth-child(2):before {
+  border-top: dashed 3px #cb391b;
+}
+#measure {
+  margin-left: auto;
+}
+aside {
+  padding: 23px;
+}
+h2 {
+  font-size: 50px;
+}
+p {
+  color: #4b5d75;
+}
+aside p {
+  margin: 4px 0 16px;
+  font-size: 14px;
+  min-height: 42px;
+}
+.presets {
+  gap: 6px;
+}
+.presets button {
+  flex: 1;
+  padding: 6px;
+}
+label {
+  display: block;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+output {
+  float: right;
+  color: #1743e3;
+}
+input {
+  width: 100%;
+  margin: 6px 0 0;
+  accent-color: #1743e3;
+  height: 24px;
+  cursor: pointer;
+}
+#fix {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+}
+#fix:disabled {
+  background: #e1f5ed;
+  color: #175746;
+  cursor: default;
+}
+footer {
+  padding: 20px 24px;
+  margin-top: 20px;
+}
+#compare {
+  flex: 1;
+  justify-content: space-evenly;
+}
+#compare div {
+  width: 25%;
+  font-size: 14px;
+}
+#compare b {
+  float: right;
+}
+progress {
+  display: block;
+  width: 100%;
+  accent-color: #1743e3;
+}
+.fine {
+  font-size: 13px;
+}
+dialog {
+  max-width: min(450px, 92%);
+  padding: 28px;
+  color: inherit;
+}
+dialog h2 {
+  font-size: 30px;
+  margin-top: 8px;
+}
+dialog::backdrop {
+  background: #0c183b88;
+}
+@media (max-width: 860px) {
+  section {
+    grid-template-columns: 1fr;
+  }
+  main {
+    margin: 20px auto;
+  }
+  header span {
+    display: none;
+  }
+  header img {
+    width: 145px;
+  }
+  footer {
+    display: block;
+    padding: 15px;
+  }
+  #compare {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  #compare div {
+    width: 33%;
+    font-size: 12px;
+  }
+  .legend {
+    font-size: 12px;
+    padding: 12px;
+    gap: 9px;
+  }
+  #measure {
+    width: 100%;
+  }
+  aside p {
+    min-height: 0;
+  }
+  aside {
+    padding: 18px;
+  }
+  .tabs {
+    margin: 12px auto 0;
+  }
+  button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .intro button {
+    white-space: nowrap;
+  }
+  .intro small {
+    font-size: 10px;
+  }
+  .intro {
+    margin-bottom: 16px;
+  }
+  #compare b {
+    display: block;
+    float: none;
+  }
+  h2 {
+    font-size: 39px;
+  }
+}

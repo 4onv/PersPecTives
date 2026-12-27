@@ -1,0 +1,8 @@
+.env*
+.mcp.json
+.cache/
+Cache/
+Library/
+node_modules/
+__pycache__/
+.DS_Store
