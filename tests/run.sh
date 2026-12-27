@@ -4,3 +4,9 @@ cd "$(dirname "$0")/.."
 for test in geometry spatial bands component anchor rig; do node "tests/$test.js"; done
 for test in browser workflow drag projection optics report; do python -u "tests/$test.py"; done
 if [ -n "${AXE_PATH:-}" ]; then python -u tests/accessibility.py; fi
+node tests/book-api.js
+python -u tests/book-oracle.py
+python -u tests/endurance.py
+python -u tests/installation.py
+
+python -u tests/standalone.py

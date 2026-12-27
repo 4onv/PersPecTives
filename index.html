@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PersPecTives · Gallery sightlines</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
     <header>
@@ -17,8 +18,8 @@
     <main>
       <div class="intro">
         <div>
-          <small>Study 01 &nbsp; / &nbsp; Sightlines</small>
-          <h1>What gets <span>hidden?</span></h1>
+          <small>Sightline studio &nbsp; / &nbsp; 80 × 60 cm</small>
+          <h1>The Last <span>Crossing</span></h1>
         </div>
         <div class="actions">
           <label class="chooser"
@@ -58,16 +59,48 @@
               aria-hidden="true"
             ></canvas>
             <div id="plate">01</div>
+            <div id="comparison" hidden>
+              <canvas
+                id="proposal"
+                width="960"
+                height="600"
+                aria-hidden="true"
+              ></canvas>
+              <svg
+                id="proposalSvg"
+                viewBox="0 0 960 600"
+                aria-hidden="true"
+                hidden
+              ></svg>
+              <span id="original"></span><span id="proposed"></span>
+              <div id="split"></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                id="reveal"
+                aria-label="Reveal proposed view"
+              />
+            </div>
+          </div>
+          <div class="meter">
+            <div id="result" aria-live="polite" aria-atomic="true">
+              <h2 id="score">—</h2>
+              <div><span>In view</span><b id="detailState"></b></div>
+            </div>
+            <span id="reviewStats" role="status" hidden></span
+            ><button id="tryChange">Preview adjustment</button>
+            <div id="review" hidden>
+              <button id="dismiss">Cancel</button
+              ><button id="adopt">Apply</button>
+            </div>
+          </div>
+          <div id="pathAlert">
+            <strong id="exception"></strong><span id="extent"></span>
           </div>
           <div class="caption">
-            <div>
-              <em>The Last Crossing</em
-              ><span>Digital print &nbsp; · &nbsp; 80 × 60 cm</span>
-            </div>
-            <div class="key">
-              <p id="legend"></p>
-              <button id="pin" aria-pressed="false">Locate canoe</button>
-            </div>
+            <p id="legend"></p>
+            <button id="pin" aria-pressed="false">Locate canoe</button>
           </div>
         </article>
         <div id="tourReadout" aria-hidden="true">
@@ -75,11 +108,11 @@
           ><span id="tourBase"></span><span id="tourVisible"></span>
         </div>
         <aside>
-          <div aria-live="polite" aria-atomic="true">
-            <small>Visible surface</small>
-            <h2 id="score">—</h2>
-            <p id="note">Loading geometry…</p>
+          <div class="instruments">
+            <small>01 &nbsp; / &nbsp; Inspector</small
+            ><span id="measureUnit">cm</span>
           </div>
+          <p id="note">Loading geometry…</p>
           <div class="presets">
             <button data-eye="95">95 cm</button
             ><button data-eye="115">115 cm</button
@@ -126,6 +159,7 @@
           >
         </div>
         <div class="matrix">
+          <div id="matrixNote" hidden></div>
           <table>
             <caption id="distance"></caption>
             <thead>
@@ -149,8 +183,11 @@
           <h3>Clear the samples</h3>
           <p id="decision"></p>
         </div>
-        <div>
-          <button id="all" class="primary"></button><button id="shift"></button>
+        <div class="alternatives">
+          <div>
+            <small>01 / Mount</small><button id="all" class="primary"></button>
+          </div>
+          <div><small>02 / Floor</small><button id="shift"></button></div>
           <p class="hint">
             Includes the current eye position and all 15 samples. Check physical
             clearances before moving anything.
@@ -232,6 +269,7 @@
     <script src="gallery.js"></script>
     <script src="optics.js"></script>
     <script src="studies.js"></script>
+    <script src="studio.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

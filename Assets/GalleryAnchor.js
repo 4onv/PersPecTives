@@ -1,6 +1,6 @@
 // Attach to a WORLD root, independent of the camera hierarchy. The gallery,
 // labels and controls are children. Only placement snapshots the camera pose.
-// @input SceneObject camera
+//@input SceneObject camera
 (function () {
   var root = script.getSceneObject().getTransform();
   function place() {

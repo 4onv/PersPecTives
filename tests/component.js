@@ -159,3 +159,25 @@ const selectedEye = get().scene.eye;
 dwell(-1, 30);
 assert.equal(get().scene.eye, selectedEye);
 console.log("Continuous solution and mixed press/dwell latch passed");
+const packed = JSON.parse(fs.readFileSync("native/narrow-divider.json"));
+script.calibrate(
+  JSON.stringify({
+    ...packed,
+    results: { visible: 100 },
+    scene: { ...packed.scene, extra: "discard" },
+  }),
+);
+assert.deepEqual(get().scene, packed.scene);
+for (const invalid of [
+  { version: 2, scene: packed.scene },
+  { ...packed.scene, distance: 180.2 },
+  { ...packed.scene, boxes: [{ ...packed.scene.boxes[0], top: 99.5 }] },
+]) {
+  assert.throws(() => script.calibrate(JSON.stringify(invalid)));
+  assert.deepEqual(get().scene, packed.scene);
+}
+assert.throws(() => script.calibrate(" ".repeat(16385)));
+assert.equal(get().results.active.visible, 76.7);
+console.log(
+  "Versioned scene handoff, numeric fields only and failed calibration rollback passed",
+);

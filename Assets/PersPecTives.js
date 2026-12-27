@@ -1,16 +1,16 @@
 // Lens Studio JavaScript component and shared offline geometry model.
-// @input Asset.RenderMesh cube
-// @input Asset.Material artwork
-// @input string studyJson
-// @input SceneObject moveButton
-// @input SceneObject allButton
-// @input SceneObject slideButton
-// @input Asset.Material unlit
-// @input Component.Text status
-// @input SceneObject camera
-// @input SceneObject eyeButton
-// @input SceneObject liftButton
-// @input SceneObject resetButton
+//@input Asset.RenderMesh cube
+//@input Asset.Material artwork
+//@input string studyJson = "" {"label":"Study JSON", "hint":"Paste one exported version 1 scene. Leave blank for the reference gallery."}
+//@input SceneObject moveButton
+//@input SceneObject allButton
+//@input SceneObject slideButton
+//@input Asset.Material unlit
+//@input Component.Text status
+//@input SceneObject camera
+//@input SceneObject eyeButton
+//@input SceneObject liftButton
+//@input SceneObject resetButton
 
 // Coordinates in centimetres. Wall at z=0. Positive z points towards the visitor.
 // Closed, floor-standing boxes project down past the print's bottom edge.
@@ -153,8 +153,11 @@ function measureScene(s) {
       // Projected endpoints can drift a few ulps past a touching ray.
       // Clamp at contact only. Never expand the integrated surface.
       return edges.some(function (l) {
-        return x >= l.lo - 1e-9 && x <= l.hi + 1e-9 &&
-          at(l, Math.max(l.lo, Math.min(x, l.hi))) >= y - 1e-9;
+        return (
+          x >= l.lo - 1e-9 &&
+          x <= l.hi + 1e-9 &&
+          at(l, Math.max(l.lo, Math.min(x, l.hi))) >= y - 1e-9
+        );
       });
     },
   };
@@ -336,6 +339,7 @@ function sightline(eye, base, top) {
     lift: Math.max(0, Math.floor(edge - base) + 1),
   };
 }
+sightline.viewAt = viewAt;
 sightline.gallery = gallery;
 sightline.measure = measureScene;
 sightline.audit = audit;
@@ -597,10 +601,36 @@ if (
       },
     );
     script.calibrate = function (json) {
+      if (typeof json !== "string" || json.length > 16384)
+        throw new RangeError("Choose a compact scene");
       var parsed = JSON.parse(json);
+      if (!parsed || (parsed.version !== undefined && parsed.version !== 1))
+        throw new RangeError("Unsupported scene version");
       var next = checkScene(parsed.version === 1 ? parsed.scene : parsed);
-      if (next.base % 1 !== 0) throw new RangeError("Use whole centimetres");
-      initial = duplicate(next);
+      var values = [next.x, next.eye, next.base, next.distance];
+      var solids = next.boxes.map(function (b) {
+        values.push(b.x, b.width, b.near, b.depth, b.top);
+        return {
+          x: b.x,
+          width: b.width,
+          near: b.near,
+          depth: b.depth,
+          top: b.top,
+        };
+      });
+      if (
+        values.some(function (v) {
+          return v % 1 !== 0;
+        })
+      )
+        throw new RangeError("Use whole centimetres");
+      initial = {
+        x: next.x,
+        eye: next.eye,
+        base: next.base,
+        distance: next.distance,
+        boxes: solids,
+      };
       reset();
     };
     script.readStudy = function () {
@@ -624,8 +654,16 @@ if (
       script.api.calibrate = script.calibrate;
       script.api.readStudy = script.readStudy;
     }
-    if (script.studyJson) script.calibrate(script.studyJson);
-    else draw();
+    if (script.studyJson) {
+      try {
+        script.calibrate(script.studyJson);
+      } catch (error) {
+        if (!(error instanceof RangeError || error instanceof SyntaxError))
+          throw error;
+        message = "Invalid study. Reference shown.";
+        draw();
+      }
+    } else draw();
     // Bind external press events through this gate. One trigger per target entry.
     var lastDwell = -1;
     script.press = function (i) {

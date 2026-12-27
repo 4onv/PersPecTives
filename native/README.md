@@ -39,3 +39,11 @@ The control faces and lettering are original triangle meshes. Each plate is 17.4
 Run python native/build_rig.py to regenerate GalleryRig.gltf. The optional Khronos validator path is documented in the root README. tests/rig.js checks names and angular separation. tests/component.js and tests/anchor.js use runtime doubles. Browser Open study accepts narrow-divider.json.
 
 **Pending acceptance fixture.** At x=20, eye=95, D=180, baseline=117, the divider should reduce visible area to 76.7% even though all 15 grid checks pass. readRail() should show the canoe obstructed at x ≈ 14.55…25.53 cm. clearRail() should yield a 132 cm bottom. Reset must restore the imported 117 cm case. Compare rendered results at centre and +20 cm. Record actual observed values, application version, commit, MCP and LEAF output, framing, frame time and unedited Preview evidence. Stop before submission if any required run is missing.
+
+## Manual installation-book handoff
+
+Choose a specific saved revision and use **Lens study**. Open that JSON in a text editor and paste the entire single-line document into **Study JSON** on the component before restarting Preview. Snap documents [string input fields in the Inspector](https://docs.lensstudio.com/develop/foundation/scripting/custom-script-ui). Version 1 is this project's own numeric interchange format. The declaration and parsing logic require confirmation inside Lens Studio. Keep this file separate from the larger revision archive and from server access keys.
+
+The file contains a version number and one scene. No viewer list, keys, results, network address, tolerance or history is transmitted. All distances are integer centimetres. The component validates and recomputes from these dimensions. An invalid startup input should show the reference gallery with a warning. A rejected later calibration must preserve the previous scene. Check both paths in Preview. The Lens source has no fetch, storage bridge or remote authorization. It cannot retrieve server revisions directly.
+
+For the worked example, compare the server's R1 JSON with native/narrow-divider.json as data. Expect a 117 cm base and 76.7% visible. R2 is 132 cm with nominal clearance. R3 is 137 cm for the example 5 mm allowance. The server alone computes this engineering allowance. The Lens displays the selected resulting measurement.

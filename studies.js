@@ -1,4 +1,14 @@
 "use strict";
+// Node uses the same measurement logic and printable layout as the browser.
+if (typeof module !== "undefined" && module.exports) {
+  const kernel = require("./Assets/PersPecTives");
+  var gallery = kernel.gallery,
+    audit = kernel.audit,
+    sightBands = kernel.bands,
+    slidePlan = kernel.slide,
+    corridorLift = kernel.corridor,
+    viewAt = kernel.viewAt;
+}
 const installations = [
   ["Single plinth", gallery()],
   [
@@ -288,3 +298,6 @@ function bindStudies() {
     status("Saved a printable report. Save study keeps an editable copy.");
   };
 }
+
+if (typeof module !== "undefined" && module.exports)
+  module.exports = { reportBody, reportCss, table };

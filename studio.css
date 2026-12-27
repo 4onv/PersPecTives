@@ -1,0 +1,545 @@
+/* Section drawing and calibration bench */
+[hidden] {
+  display: none !important;
+}
+body:not(.presenting) .intro {
+  margin: clamp(15px, 2.3vh, 32px) 0 22px;
+}
+.intro h1 {
+  font-size: clamp(42px, 4.3vw, 70px);
+  margin-top: 5px;
+}
+body:not(.presenting) .workspace {
+  gap: 3%;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 28%);
+}
+.meter,
+#result,
+#review:not([hidden]),
+.instruments,
+.alternatives {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.meter {
+  background: var(--pine);
+  color: #fffdf1;
+  justify-content: space-between;
+  padding: 10px 18px;
+}
+#score {
+  font:
+    normal clamp(33px, 3.8vw, 58px)/1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+#result span,
+.instruments span {
+  display: block;
+  font:
+    11px/1.3 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#result span {
+  color: #d0e7de;
+}
+#result b {
+  display: block;
+  font: 600 14px/1.4 system-ui;
+}
+#tryChange,
+#adopt {
+  background: #fff6df;
+  color: #1e3735;
+  padding: 6px 16px;
+}
+#tryChange:enabled:hover,
+#adopt:hover {
+  background: white;
+}
+#dismiss {
+  color: inherit;
+  text-decoration: underline;
+}
+#dismiss:hover {
+  background: #335956;
+}
+.meter button:focus-visible {
+  outline-color: #ffb781;
+}
+#pathAlert,
+#matrixNote {
+  padding: 11px 16px;
+  font-size: 14px;
+  background: #deeae2;
+  border-left: 3px solid var(--pine);
+}
+#pathAlert.warning,
+#matrixNote {
+  background: #f5e5d7;
+  border-color: var(--rust);
+  color: #752b14;
+}
+#pathAlert span {
+  margin-left: 0.55em;
+}
+#matrixNote {
+  margin: 0 0 12px;
+}
+.exception td button {
+  background: #e5e6db !important;
+}
+.exception td button[aria-pressed="true"] {
+  color: var(--ink);
+}
+#comparison,
+#proposal,
+#proposalSvg,
+#split,
+#reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+#proposal,
+#proposalSvg {
+  clip-path: inset(0 0 0 var(--split));
+}
+#original,
+#proposed {
+  position: absolute;
+  bottom: 4%;
+  background: var(--paper);
+  padding: 5px 10px;
+  font:
+    600 13px ui-monospace,
+    monospace;
+}
+#original {
+  left: 2%;
+}
+#proposed {
+  right: 2%;
+  color: white;
+  background: var(--pine);
+}
+#split {
+  width: 2px;
+  left: var(--split);
+  background: white;
+  box-shadow: 0 0 3px #1b2b21;
+}
+#split:after {
+  content: "↔";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  font-size: 22px;
+  color: var(--pine);
+  background: var(--paper);
+  box-shadow: 0 3px 12px #171b2338;
+}
+#reveal {
+  opacity: 0;
+  cursor: ew-resize;
+  direction: rtl;
+  touch-action: pan-y;
+}
+#comparison:has(:focus-visible) {
+  outline: 4px solid #ba4922;
+  outline-offset: -4px;
+}
+.reviewing #plate,
+.presenting .meter,
+.presenting #pathAlert,
+.presenting #bookbar {
+  display: none;
+}
+.instruments {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.instruments span {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+}
+#sliders input {
+  background: repeating-linear-gradient(
+      to right,
+      #ced0c7 0 1px,
+      transparent 1px 5%
+    )
+    bottom/100% 7px no-repeat;
+  height: 35px;
+  margin-bottom: 14px;
+}
+#sliders output {
+  color: var(--pine);
+  font-weight: bold;
+}
+#note {
+  margin-top: 0;
+  min-height: 0;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+#calibrate {
+  font-weight: 500;
+}
+#fix {
+  margin-top: 0;
+}
+.caption p {
+  max-width: 70%;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.caption {
+  padding: 5px 0;
+}
+.alternatives {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.alternatives > div {
+  flex: 1 1 180px;
+}
+.alternatives button {
+  margin: 8px 0 0 !important;
+}
+.alternatives .hint {
+  margin: 0;
+}
+body:not(.presenting) .audit,
+body:not(.presenting) .decide {
+  margin-top: 0;
+  padding: 26px 0;
+}
+@media (max-width: 840px) {
+  body:not(.presenting) .intro {
+    margin: 15px 0 13px;
+  }
+  .intro h1 {
+    font-size: clamp(33px, 7vw, 46px);
+  }
+  .intro .actions {
+    margin-top: 10px;
+  }
+  .meter {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  #result,
+  #review:not([hidden]) {
+    gap: 7px;
+  }
+  #result b {
+    font-size: 12px;
+  }
+  #tryChange,
+  #adopt,
+  #dismiss {
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  #extent {
+    margin: 3px 0 0 !important;
+    display: block;
+    line-height: 1.35;
+  }
+  #pathAlert {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  body:not(.presenting) .workspace article {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .caption {
+    padding: 4px 0;
+    gap: 4px;
+  }
+  .caption p {
+    font-size: 12px;
+    max-width: 51%;
+  }
+  .caption #pin {
+    font-size: 12px;
+    margin-left: auto;
+    padding: 4px;
+  }
+  aside {
+    padding-top: 10px;
+    padding-bottom: 14px;
+  }
+  .instruments {
+    margin-bottom: 7px;
+  }
+  #note {
+    font-size: 13px;
+    padding-bottom: 7px;
+  }
+  #sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+  #sliders input {
+    min-width: 0;
+  }
+  #sliders :nth-child(3),
+  #sliders :nth-child(7) {
+    grid-column: 2;
+  }
+  #sliders :nth-child(3) {
+    grid-row: 1;
+  }
+  #sliders :nth-child(7) {
+    grid-row: 3;
+  }
+  #sliders label,
+  #sliders output {
+    font-size: 12px;
+  }
+  #sliders label {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  #sliders output {
+    white-space: nowrap;
+  }
+  #sliders input {
+    height: 32px;
+    margin-bottom: 10px;
+  }
+  #original,
+  #proposed {
+    font-size: 11px;
+    padding: 5px;
+  }
+  #split:after {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 524px) and (min-height: 660px) {
+  body:not(.presenting) .workspace article {
+    position: static;
+  }
+  body:not(.presenting) .workspace article .canvas {
+    position: relative;
+  }
+  body:not(.presenting)
+    .workspace:not(:has(aside :focus-visible))
+    article:not(:has(#scene.plan)) {
+    position: sticky;
+  }
+}
+@media (max-width: 375px) {
+  #result {
+    gap: 5px;
+  }
+  #score {
+    font-size: 28px;
+  }
+  #result b {
+    font-size: 11px;
+  }
+  #tryChange,
+  #adopt,
+  #dismiss {
+    font-size: 12px;
+    padding: 4px;
+  }
+  #review:not([hidden]) {
+    gap: 0;
+  }
+  #result span {
+    font-size: 10px;
+  }
+  #sliders {
+    column-gap: 12px;
+  }
+}
+@media (max-width: 524px) and (max-height: 760px) {
+  body:not(.presenting)
+    .workspace:not(:has(aside :focus-visible))
+    article:not(:has(#scene.plan)) {
+    position: static;
+  }
+}
+
+#reviewStats {
+  font:
+    normal clamp(22px, 3vw, 40px)/1.2 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+#sliders input[type="range"] {
+  appearance: none;
+  border: none;
+  background:
+    linear-gradient(to right, var(--pine) var(--read), #a5aba1 var(--read))
+      center 13px/100% 2px no-repeat,
+    repeating-linear-gradient(to right, #9ca79d 0 1px, transparent 1px 10%) left
+      19px/100% 9px no-repeat,
+    repeating-linear-gradient(to right, #c4c9bd 0 1px, transparent 1px 2%) left
+      19px/100% 5px no-repeat;
+}
+#sliders input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 26px;
+  background: var(--pine);
+  border: 1px solid var(--paper);
+  outline: 1px solid var(--pine);
+  border-radius: 1px;
+  margin-top: -3px;
+}
+#sliders input::-moz-range-thumb {
+  width: 13px;
+  height: 26px;
+  background: var(--pine);
+  border: 1px solid var(--paper);
+  outline: 1px solid var(--pine);
+  border-radius: 1px;
+}
+#sliders input:active::-webkit-slider-thumb {
+  background: var(--rust);
+  outline-color: var(--rust);
+}
+body:not(.presenting) .caption {
+  display: flex;
+}
+#pin {
+  margin: 0;
+}
+@media (max-width: 524px) {
+  body:not(.presenting) .caption {
+    padding-block: 6px;
+  }
+  .caption p {
+    margin: 0;
+  }
+  .caption #pin {
+    max-width: 48%;
+  }
+  #reviewStats {
+    font-size: clamp(18px, 5vw, 25px);
+  }
+  #sliders input[type="range"] {
+    height: 39px;
+  }
+  #sliders input::-webkit-slider-thumb {
+    margin-top: -10px;
+    width: 16px;
+  }
+  #pathAlert {
+    padding-block: 6px;
+  }
+  .intro small {
+    font-size: 11px;
+  }
+  body:not(.presenting) .intro {
+    margin: 8px 0;
+  }
+}
+/* Preserve the calibrated 8:5 viewport while fitting the result on shorter displays. */
+@media (min-width: 841px) and (max-height: 949px) {
+  body:not(.presenting) main,
+  body:not(.presenting) header {
+    width: min(92%, 1440px, max(930px, calc(231svh - 737px)));
+  }
+  header {
+    padding-block: 0;
+  }
+  body:not(.presenting) .intro {
+    margin: 10px 0 14px;
+  }
+  .intro h1 {
+    font-size: clamp(36px, 4.2svh, 46px);
+  }
+  .meter {
+    padding: 6px 14px;
+  }
+  #score {
+    font-size: 40px;
+  }
+  #pathAlert {
+    font-size: 13px;
+    padding-block: 8px;
+  }
+  #sliders input[type="range"] {
+    margin-bottom: 8px;
+  }
+  .instruments {
+    margin-bottom: 7px;
+  }
+  .presets {
+    margin-bottom: 9px;
+  }
+  aside {
+    padding-top: 9px;
+  }
+}
+@media (min-width: 841px) and (max-height: 790px) {
+  .intro small {
+    display: none;
+  }
+  .intro h1 {
+    margin: 0;
+  }
+  body:not(.presenting) .intro {
+    align-items: center;
+  }
+  .meter {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 524px) and (min-height: 615px) and (max-height: 760px) {
+  body:not(.presenting)
+    .workspace:not(:has(aside :focus-visible))
+    article:not(:has(#scene.plan)) {
+    position: sticky;
+    top: -54px;
+    z-index: 3;
+    background: var(--paper);
+  }
+  body:not(.presenting) .workspace article:has(nav :focus-visible) {
+    top: 0 !important;
+  }
+}
+@media (max-width: 524px) and (max-height: 805px) {
+  .caption #pin {
+    min-height: 42px;
+  }
+  #extent {
+    line-height: 1.25;
+  }
+  #sliders {
+    row-gap: 0;
+  }
+}
+.reviewing #pathAlert strong:before {
+  content: "Before · ";
+}
+#fix:enabled {
+  border: 1px solid var(--pine);
+  background: none;
+  color: var(--pine);
+}
+#fix:enabled:hover {
+  background: #e4ece5;
+}

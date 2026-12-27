@@ -110,6 +110,7 @@ function perspective(state, mark) {
         // The SVG under the canvas may still show a prior study or mode.
         optics = () => false;
         if (mode !== "visitor") return;
+        endComparison();
         render();
         $("legend").textContent =
           "Parallel image plane · WebGL interrupted. Reload to retry.";
@@ -214,7 +215,7 @@ function render() {
   $("fix").textContent = limited
     ? "Mount limit reached"
     : m.lift
-      ? "Raise by " + m.lift + " cm ↑"
+      ? "This eye only · raise " + m.lift + " cm ↑"
       : "✓ Clear here";
   $("distance").textContent =
     "Lateral offset in cm · " + s.distance + " cm from wall";
@@ -251,7 +252,7 @@ function render() {
     clear +
     " of 15 positions fully clear. " +
     (clear === 15 && q.active.lift
-      ? "Your eye falls in a gap between checks. "
+      ? "The current position fails outside the grid checks. "
       : "") +
     "Lowest visibility including the current viewpoint is " +
     q.worst +
@@ -279,6 +280,7 @@ function render() {
           (shift < 0 ? "left ←" : "right →");
   $("undo").disabled = !historyStack.length;
   paintPath();
+  studioReadout(m, q, clear);
 }
 function setExtra() {
   $("extra").hidden = $("extra").disabled = !$("second").checked;
@@ -530,7 +532,13 @@ const sequence = [
   ],
   ["visitor", 95, 80, 0, "Lower the eye to 95 cm. The canoe disappears."],
   ["room", 95, 80, 0, "The stripes mark the hidden 80.6% of the print."],
-  ["section", 95, 80, 0, "Dashed sightlines hit the plinth. Solid ones pass above it."],
+  [
+    "section",
+    95,
+    80,
+    0,
+    "Dashed sightlines hit the plinth. Solid ones pass above it.",
+  ],
   [
     "visitor",
     95,
@@ -666,6 +674,7 @@ function exitTour() {
 function wireTour() {
   $("watch").onclick = () => {
     stopDwell();
+    endComparison();
     tour = { s, mode, pin };
     pin = true;
     playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -717,6 +726,7 @@ if (typeof measureScene !== "function" || typeof galleryView !== "function") {
     .forEach((el) => (el.disabled = true));
 } else {
   s = gallery();
+  wireStudio();
   wire();
   wirePlan();
   wireDwell();

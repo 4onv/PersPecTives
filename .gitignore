@@ -10,3 +10,7 @@ __pycache__/
 .codex/config.toml
 .cursor/mcp.json
 .vscode/mcp.json
+
+# Installation databases and exports of private local state
+*.sqlite*
+*.db*

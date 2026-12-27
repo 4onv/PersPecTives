@@ -4,25 +4,42 @@
 
 An installer can see a canoe in a print. From a lower eye position the same canoe disappears behind a plinth. PersPecTives lets an exhibition team trace that obstruction and compare two changes before rehanging the work.
 
-**Try the browser study.** Download this repository as a ZIP, extract it and open **index.html**. No build, account, camera, external requests or server. Choose **Walkthrough** for the ten-scene tour. With reduced motion enabled use Next to advance. Exit restores your own measurements.
+## Open the installation book
+
+From the extracted project folder, use Node.js 24 with built-in SQLite.
+
+```sh
+node server.js
+```
+
+Open **http://127.0.0.1:4173/**. There are no npm runtime packages. The process binds only to that computer. Each book uses its own private key, has a separate revocable read-only key and stores immutable revisions in SQLite. Copy your editor key privately before closing the page. A lost key cannot be recovered through the UI. [Storage, security, API and testing](INSTALLATION.md)
+
+**Offline option.** Download this repository as a ZIP, extract it and open **index.html**. No build, account, camera, external requests or server. Choose **Walkthrough** for the ten-scene tour. With reduced motion enabled use Next to advance. Exit restores your own measurements.
 
 **Native status.** This repository includes unverified Lens Studio JavaScript, an original print texture and a unit mesh and a [Khronos-validated glTF control rig](native/README.md). The required SPECS Base Template scene, official planning interview, CLAD/MCP build, LEAF run and native Preview recording are outstanding. This is not a completed Devpost entry. [Round 3 setup and evidence checklist](devpost/round-3.md) · [Native acceptance checks](devpost/native-workflow.md)
 
 ## Find a blind spot in 30 seconds
 
-Select **Narrow divider**. The 15 measurement cells are all clear, yet the canoe disappears 20 cm to the right of centre. At a 95 cm eye height, slide along **Between viewpoints**. The canoe is blocked from approximately +14.55 to +25.53 cm. Choose **Clear full line** to raise the print by 15 cm. The lowest modelled viewer now has an uninterrupted view along the entire 240 cm line at this distance. Use Undo to check the difference.
+Select **Narrow divider**. The 15 measurement cells are all clear, yet the canoe disappears 20 cm to the right of centre. At a 95 cm eye height, slide along **Between viewpoints**. The canoe is blocked from approximately +14.55 to +25.53 cm. Choose **Preview +15 cm**, drag the split across the print, then apply the change. The lowest modelled viewer now has an uninterrupted view along the entire 240 cm line at this distance. Use Undo to check the difference.
 
 Switch to **Two display cases** to examine overlapping sightlines from the left, or **Single plinth** for the centred installation. Choose **Printable report** to download a self-contained HTML record. Open it in any browser and print or save as PDF. It includes physical dimensions, the sampled grid, continuous spans and candidate adjustments. Save study exports editable JSON separately.
+
+## Check an installation before moving it
+
+1. In the server workspace, pin the current +20 cm position. Set the lateral offset to 0 and pin the centre. Return to +20. Select **Save layout** and bind the first revision. Keep its editor key private.
+2. Apply the nominal 15 cm lift. Save R2 and inspect the signed gap in the installation book. The nearest ray clears the divider by just **0.83 mm**.
+3. Try the default example of a 5 mm vertical allowance. Preview a **137 cm** mount, 5 cm above R2. Apply it, save R3 and export the two-page report. Change the target to match a real measurement plan. It has no regulatory significance.
+4. Inspect any earlier revision without editing it. To restore a proposal, load its measurements into the working scene and save a new revision. Pinned positions retain their eye height, lateral offset and distance while the layout changes.
 
 ## Try a layout
 
 1. Choose **Visitor view**, then compare 160 and 95 cm. Locate the canoe to see its anchor through the obstruction. The marker is an annotation. The printed canoe stays behind the plinth.
 2. **Elevation** hatches the hidden surface. **Cutaway** traces twelve representative rays. **Plan** lets you drag the eye or move a plinth laterally. The two plan axes use different display scales.
 3. Under **Adjust gallery dimensions**, measure from the wall below the centre of the print. Positive x points right when facing it. Enter the visitor's perpendicular wall distance, each plinth's centre offset, width, gap behind it, depth and height. All measurements use whole centimetres. A second plinth can overlap the first in projection.
-4. Select any of the 15 positions in the comparison table to inspect that view. **Raise by** fixes only the selected eye. The two actions under **Clear the samples** consider that eye and all 15 points. Undo compares alternatives. Reset returns to the reference gallery.
+4. Select any of the 15 positions in the comparison table to inspect that view. **This eye only** targets the selected position. The two actions under **Clear the samples** consider that eye and all 15 points. Undo compares alternatives. Reset returns to the reference gallery.
 5. Save a local JSON study for a colleague. Reopening it validates dimensions and recomputes all results. No visitor identities or images are stored.
 
-The default view is **53.6%** clear at 115 cm. Raising by 28 cm clears this eye but leaves the 95 cm centre at 66.1%. From the initial state either raise the print **49 cm** or translate the plinth **113 cm right** to clear the 15 samples and current eye. The alternative matters when the wall mount cannot move.
+The **Single plinth** starting view is **53.6%** clear at 115 cm. Raising by 28 cm clears this eye but leaves the 95 cm centre at 66.1%. From the initial state either raise the print **49 cm** or translate the plinth **113 cm right** to clear the 15 samples and current eye. The alternative matters when the wall mount cannot move.
 
 ## Interaction
 
@@ -34,7 +51,7 @@ Tab moves focus. Enter activates buttons. Arrow keys adjust sliders. Numeric cal
 - [Scene direction, references and 85-second demonstration](devpost/prototype-notes.md)
 - [Official Round 3 rules](https://learn-specs.devpost.com/rules) and [setup](https://learn-specs.devpost.com/resources)
 
-Run the suite with Node 22+ and Python 3.12 from the repository root. The app has no runtime dependencies. These commands install test tools only, in a separate working environment.
+Run the suite with Node 24 and Python 3.12 from the repository root. The browser requires no build step. The optional local service uses Node built-ins. These commands install test tools only, in a separate working environment.
 
 ```sh
 python -m pip install playwright==1.62.0
@@ -47,7 +64,7 @@ If Chromium is already available set CHROMIUM to its absolute executable path an
 
 The perspective comparison in tests/optics.py requires WebGL 2. The interface falls back to a parallel image plane if it is unavailable. The script also tests that fallback. Set GLTF_VALIDATOR to the installed module directory for external format validation. Without it the node names and geometric target checks still run.
 
-To capture a silent simulator walkthrough run `SHOWCASE=../fresh-captures python tests/record.py` with FFmpeg and libx264 available. Use a fresh destination. This browser capture cannot replace the official native recording.
+To capture a silent simulator walkthrough run `SHOWCASE=../fresh-captures python tests/record.py` with FFmpeg and libx264 available. Use a fresh destination. For the captioned installation case use `SHOWCASE=../book-captures python tests/film-book.py` with FFmpeg drawtext. Both videos use timed browser frames. A real Lens Studio Preview recording is still required.
 
 ## Credits
 
