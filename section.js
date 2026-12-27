@@ -130,8 +130,18 @@ function sectionPlate(t, model) {
     '" stroke="#fff" stroke-width="2"/>';
   return (
     '<svg role="img" aria-label="Vertical section to the canoe. ' +
+    "Eye " +
+    t.eye +
+    " cm high, " +
+    D +
+    " cm from wall, offset " +
+    t.x +
+    " cm. Canoe " +
+    dy +
+    " cm high. " +
     parts.length +
-    " plinths intersect the plane. Canoe " +
+    (parts.length === 1 ? " plinth intersects" : " plinths intersect") +
+    " the plane. Canoe " +
     (model.blocked ? "hidden" : "visible") +
     '." viewBox="0 0 ' +
     W +

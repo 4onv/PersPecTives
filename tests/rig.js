@@ -5,7 +5,7 @@ const data = fs.readFileSync("native/GalleryRig.gltf"),
 assert.equal(rig.nodes.length, 9);
 assert.deepEqual(
   rig.nodes.slice(3).map((n) => n.name),
-  ["Eye", "Raise", "Reset", "Move", "All", "Slide"],
+  ["Eye", "Raise", "Reset", "Move", "Path", "Slide"],
 );
 const rays = rig.nodes.slice(3).map((n) => {
   const [x, y, z] = n.translation;
@@ -33,3 +33,25 @@ if (process.env.GLTF_VALIDATOR)
       if (r.issues.numErrors || r.issues.numWarnings)
         throw Error(JSON.stringify(r.issues.messages.slice(0, 2)));
     });
+
+const { checkKit, checkFolder } = require("../native/check-kit");
+const guide = require("../native/scene.json");
+for (const corrupt of [
+  (g, r) => (g.plates[4].input = "allButton"),
+  (g) => {
+    g.plates[3].input = "pathButton";
+    g.plates[4].input = "moveButton";
+  },
+  (g, r) => (g.target.boxSize[1] = 3),
+  (g, r) => (r.nodes[1].scale[0] = 19),
+  (g, r) => (r.nodes[7].mesh = 3),
+  (g, r) => (r.buffers[0].uri = "external.bin"),
+  (g, r) => (r.accessors[0].count = 1000),
+]) {
+  const g = structuredClone(guide),
+    r = structuredClone(rig);
+  corrupt(g, r);
+  assert.throws(() => checkKit(g, r));
+}
+assert.throws(() => checkFolder("native"), /one saved/);
+console.log("Malformed rig, missing binding and missing project gates passed");

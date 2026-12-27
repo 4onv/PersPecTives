@@ -6,7 +6,7 @@ The [rules](https://learn-specs.devpost.com/rules) give the submission window as
 
 ## Shortest path to real evidence
 
-1. Follow the [event Quick Start](https://learn-specs.devpost.com/resources) on Windows 11 or macOS 12+. Use Lens Studio 5.25 or later. Devpost lists 5.23.2 only for a blocked sign-in. The [current Codex setup](https://docs.lensstudio.com/build-with-ai/clad/set-up/codex) specifies 5.25+, so compatibility with that fallback is unverified.
+1. Follow the [event Quick Start](https://learn-specs.devpost.com/resources) on Windows 11 or macOS 12+. Target [Lens Studio 5.26](https://ar.snap.com/download/v5-26-0). The event recommends 5.25 or later. Devpost lists 5.23.2 only for a blocked sign-in. The [current Codex setup](https://docs.lensstudio.com/build-with-ai/clad/set-up/codex) specifies 5.25+, so compatibility with that fallback is unverified.
 2. In Lens Studio select **I'm Building For → SPECS → Base Template → File → Save As** in a new folder. Keep the project open. Under **AI Assistant → AI Model Context Protocol (MCP) → Configure Server** confirm **Server running** or select **Start Server**. Use **File → Show Project in Terminal**. Keep the generated project and this reference kit separate until the brief is approved.
 3. In that terminal verify Codex is installed. For a missing plugin, follow Snap's installation instructions below. Skip both plugin commands if already configured. Install the event pack in this saved project folder.
 
@@ -28,7 +28,7 @@ codex
 
 Load native/narrow-divider.json through studyJson. At x=20 the canoe should be hidden, the score 76.7% and all 15 grid checks clear. The divider spans x=13…23 and z=100…165 cm. At its near face a ray from the bottom of a print mounted at 131 cm reaches exactly 98 cm, touching the top. At 132 cm it passes by only 0.083 cm. This is a mathematical minimum with no installation safety margin.
 
-For a reproducible before/after use a SIK action calling clearRail() and Reset. For the centre comparison use a second copy of the fixture with x=0. The Move button cycles coarse offsets and cannot step from 0 to +20. For the actual interval inspect readRail() before the lift. At a 95 cm eye and fixed 180 cm wall distance the canoe is blocked from 160/11 to 817/32 cm inclusive. Compare again from +20 after the 15 cm lift. Confirm the printed canoe, mask, tabletop orientation, button targeting and text visually. The tabletop models measured dimensions. It cannot scan the room or guarantee physical accessibility.
+Use **Move** to compare centre with the imported +20 cm offset. At centre, **Raise** should leave the bottom at 117 cm. **Move** back, then use **Path** for the nominal 132 cm mount and **Reset** to restore 117 cm. The [proposed LEAF scenario](../native/README.md#preview-test) exercises this distinction. For the actual interval inspect readRail() before the lift. At a 95 cm eye and fixed 180 cm wall distance the canoe is blocked from 160/11 to 817/32 cm inclusive. Compare again from +20 after the 15 cm lift. Confirm the printed canoe, mask, tabletop orientation, button targeting and text visually. The tabletop models measured dimensions. It cannot scan the room or guarantee physical accessibility.
 
 ## Evidence to collect · all pending
 

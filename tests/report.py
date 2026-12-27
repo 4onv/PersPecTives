@@ -31,6 +31,13 @@ with sync_playwright() as pw:
         r=browser.new_page(viewport=dict(width=w,height=950),offline=True)
         r.set_content(html)
         assert r.locator('table').count()==4 and r.evaluate("document.body.scrollWidth<=innerWidth")
+        assert r.get_by_role("main").count()==1
+        assert r.get_by_role("table", name="Print visibility by eye height and offset").count()==1
+        assert len(set(r.locator('table').evaluate_all("ts=>ts.map(t=>t.ariaLabel || '')")).difference({""}))==4
+        if os.getenv("AXE_PATH"):
+            r.add_script_tag(path=os.environ["AXE_PATH"])
+            bad=r.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>v.id)""")
+            assert not bad,bad
         if w==1440:r.pdf(path=captures/'Installation-record.pdf',prefer_css_page_size=True,print_background=True)
         p.click("#rail")
         assert p.input_value('#base')=="132" and p.inner_text('#score')=="100%"

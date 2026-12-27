@@ -3,7 +3,7 @@
 //@input Asset.Material artwork
 //@input string studyJson = "" {"label":"Study JSON", "hint":"Paste one exported version 1 scene. Leave blank for the reference gallery."}
 //@input SceneObject moveButton
-//@input SceneObject allButton
+//@input SceneObject pathButton
 //@input SceneObject slideButton
 //@input Asset.Material unlit
 //@input Component.Text status
@@ -375,7 +375,7 @@ if (
       "Raise",
       "Reset",
       "Move sideways",
-      "Clear all",
+      "Clear path",
       "Slide",
     ];
     var buttons = [
@@ -383,7 +383,7 @@ if (
       script.liftButton,
       script.resetButton,
       script.moveButton,
-      script.allButton,
+      script.pathButton,
       script.slideButton,
     ];
     var message = "",
@@ -543,6 +543,7 @@ if (
       var clear = q.views.filter(function (v) {
         return !v.lift;
       }).length;
+      var path = corridorLift(s);
       summary =
         s.eye +
         " cm eye   /   " +
@@ -555,7 +556,13 @@ if (
         clear +
         "/15 clear" +
         "\nCanoe " +
-        (m.blocked(-4, s.base + 13) ? "hidden" : "visible");
+        (m.blocked(-4, s.base + 13) ? "hidden" : "visible") +
+        "   ·   Path " +
+        (path === null
+          ? "mount limit"
+          : path
+            ? "+" + path + " cm"
+            : "nominally clear");
       script.status.text = summary + (message ? "\n" + message : "");
     }
     function cycle() {
@@ -581,7 +588,9 @@ if (
       draw();
     }
     function move() {
-      s.x = s.x >= 80 ? -80 : Math.min(80, s.x + 40);
+      // An imported off-axis viewpoint is a paired comparison with centre.
+      if (initial.x !== 0) s.x = s.x === 0 ? initial.x : 0;
+      else s.x = s.x >= 80 ? -80 : Math.min(80, s.x + 40);
       message = "";
       draw();
     }
@@ -599,11 +608,11 @@ if (
       }
       draw();
     }
-    var actions = [cycle, lift, reset, move, all, slide];
+    var methods = [cycle, lift, reset, move, all, slide];
     ["cycle", "lift", "reset", "move", "all", "slide"].forEach(
       function (name, i) {
-        script[name] = actions[i];
-        if (script.api) script.api[name] = actions[i];
+        script[name] = methods[i];
+        if (script.api) script.api[name] = methods[i];
       },
     );
     script.calibrate = function (json) {
@@ -670,12 +679,32 @@ if (
         draw();
       }
     } else draw();
-    // Bind external press events through this gate. One trigger per target entry.
-    var lastDwell = -1;
+    // all() remains available for sample-only studies. Path tests the whole rail.
+    var actions = [cycle, lift, reset, move, script.clearRail, slide];
+    // Pinch and dwell share a latch per plate. A second pinch elsewhere must
+    // never rearm the plate that is still under the head pointer.
+    var held = [];
+    function available(b) {
+      return b && b.enabled !== false && b.isEnabledInHierarchy !== false;
+    }
+    script.pressTarget = function (target) {
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i] && buttons[i].isSame(target)) return script.press(i);
+      }
+      return false;
+    };
     script.press = function (i) {
-      if (!actions[i] || i === lastDwell) return false;
+      if (
+        typeof i !== "number" ||
+        i % 1 !== 0 ||
+        i < 0 ||
+        i >= buttons.length ||
+        !available(buttons[i]) ||
+        held[i]
+      )
+        return false;
       actions[i]();
-      lastDwell = i;
+      held[i] = true;
       if (i === current) elapsed = -1;
       return true;
     };
@@ -686,8 +715,7 @@ if (
       var hit = -1,
         best = Math.cos(0.065);
       buttons.forEach(function (b, i) {
-        if (!b || b.enabled === false || b.isEnabledInHierarchy === false)
-          return;
+        if (!available(b)) return;
         var dir = b.getTransform().getWorldPosition().sub(p).normalize(),
           score = forward.dot(dir);
         if (score > best) {
@@ -695,13 +723,12 @@ if (
           best = score;
         }
       });
+      for (var i = 0; i < buttons.length; i++) if (i !== hit) held[i] = false;
       if (current !== hit) {
         current = hit;
-        if (hit !== lastDwell) lastDwell = -1;
-        elapsed = hit >= 0 && hit === lastDwell ? -1 : 0;
+        elapsed = held[hit] ? -1 : 0;
         script.status.text = summary + (message ? "\n" + message : "");
       }
-      if (hit < 0) lastDwell = -1;
       if (hit < 0 || elapsed < 0) return;
       elapsed += Math.min(0.1, getDeltaTime());
       if (elapsed >= 1.2) {

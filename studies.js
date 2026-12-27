@@ -140,9 +140,11 @@ function paintPath() {
   $("walk").value = s.x;
   $("walk").setAttribute("aria-valuetext", s.x + " centimetres from centre");
 }
-function table(head, rows) {
+function table(label, head, rows) {
   return (
-    "<table><thead><tr>" +
+    '<table aria-label="' +
+    label +
+    '"><thead><tr>' +
     head.map((n) => '<th scope="col">' + n + "</th>").join("") +
     "</tr></thead><tbody>" +
     rows
@@ -214,6 +216,7 @@ function reportBody(s, mm) {
   body +=
     "<h2>Measured objects · cm</h2>" +
     table(
+      "Plinth dimensions in centimetres",
       ["Plinth", "Centre x", "Width", "Wall gap", "Depth", "Height"],
       s.boxes.map((b, i) => [
         i ? "B" : "A",
@@ -232,6 +235,7 @@ function reportBody(s, mm) {
       ? "<p><b>All 15 samples pass. The path fails.</b></p>"
       : "") +
     table(
+      "Layout comparison at the active distance",
       ["Layout", "Active", "Worst¹", "Clear²", "Base cm", "Gap³"],
       layouts.map(([title, l]) => [
         title,
@@ -250,6 +254,7 @@ function reportBody(s, mm) {
   body +=
     "<h2>Measured print visibility · %</h2>" +
     table(
+      "Print visibility by eye height and offset",
       ["Eye / x", "−80", "−40", "0", "+40", "+80"],
       first.rows.map(({ eye }) => [
         eye + " cm",
@@ -261,6 +266,7 @@ function reportBody(s, mm) {
   body +=
     "<p>* Obstructed or grazing. Surface percentages round to one decimal place.</p><h2>Unobstructed span · cm out of 240</h2>";
   body += table(
+    "Clear print and canoe distances in centimetres",
     ["Layout", "95 cm", "115 cm", "160 cm"],
     layouts.map(([title, l]) => [
       title,
@@ -332,13 +338,13 @@ function bindStudies() {
     const html =
       '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PersPecTives · Installation record</title><style>' +
       reportCss +
-      "</style><body>" +
+      "</style><body><main>" +
       "<small>Working layout · active distance only · local export</small>" +
       "<p>" +
       workingSummary() +
       "</p>" +
       reportBody(s, +$("gapTarget").value) +
-      "</body></html>";
+      "</main></body></html>";
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([html], { type: "text/html;charset=utf-8" }),

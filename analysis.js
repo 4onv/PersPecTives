@@ -153,7 +153,7 @@ function report(book, revision) {
     "</title><style>" +
     reportCss +
     "dl{display:grid;grid-template-columns:repeat(3,1fr);padding:.8em 0;border-block:1px solid #758278;break-inside:avoid}dl div+div{border-left:1px solid #b3b8aa;padding-left:1em}dt{color:#7c3717;font-weight:600}dd{margin:0}dd:first-of-type{font:1.75em Georgia,serif;margin:.2em 0}dd+dd{font-variant-numeric:tabular-nums}@media(max-width:540px){dl div+div{padding-left:.4em}dd:first-of-type{font-size:1.4em}}" +
-    "svg{display:block;margin:0 auto;width:100%;max-height:82mm;font:16px monospace;background:#efeee5}figure{margin:1.2em 0;break-inside:avoid}figcaption{font-size:.9em;margin:.5em 0}</style><body><small>" +
+    "svg{display:block;margin:0 auto;width:100%;max-height:82mm;font:16px monospace;background:#efeee5}figure{margin:1.2em 0;break-inside:avoid}figcaption{font-size:.9em;margin:.5em 0}</style><body><main><small>" +
     book.wing +
     " gallery · Bay " +
     book.bay +
@@ -172,6 +172,7 @@ function report(book, revision) {
     (active.blocked ? "Dashed ray meets a plinth." : "The target is visible.") +
     " Only plinths intersecting this section are drawn. The clearance check below tests the entire viewing line.</figcaption></figure>" +
     table(
+      "Saved viewpoints and nominal lifts in centimetres",
       ["Point", "x", "Eye", "Wall", "Visible", "Canoe", "Line lift"],
       list,
     ) +
@@ -203,7 +204,7 @@ function report(book, revision) {
       "Installation record 01",
       "Active distance · R" + revision.n,
     ) +
-    "</div></body></html>"
+    "</div></main></body></html>"
   );
 }
 module.exports = { study, Invalid, analyse, clearance, report, shape };

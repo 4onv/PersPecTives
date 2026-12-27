@@ -16,7 +16,7 @@ Open **http://127.0.0.1:4173/**. There are no npm runtime packages. The process 
 
 **Offline option.** Download this repository as a ZIP, extract it and open **index.html**. No build, account, camera, external requests or server. Choose **Walkthrough** for the ten-scene tour. With reduced motion enabled use Next to advance. Exit restores your own measurements.
 
-**Native status.** This repository includes unverified Lens Studio JavaScript, an original print texture and a unit mesh and a [Khronos-validated glTF control rig](native/README.md). The required SPECS Base Template scene, official planning interview, CLAD/MCP build, LEAF run and native Preview recording are outstanding. This is not a completed Devpost entry. [Round 3 setup and evidence checklist](devpost/round-3.md) · [Native acceptance checks](devpost/native-workflow.md)
+**Native status.** The [Lens Studio 5.26 source kit](native/README.md) includes a Khronos-validated glTF rig, artwork, a unit mesh, JavaScript controls and a proposed LEAF scenario. Run `node native/check-kit.js` to check the files offline. The required SPECS Base Template scene, official planning interview, CLAD/MCP build, LEAF run and native Preview recording are outstanding. This is not a completed Devpost entry. [Round 3 setup and evidence checklist](devpost/round-3.md) · [Native acceptance checks](devpost/native-workflow.md)
 
 ## Find a blind spot in 30 seconds
 
@@ -58,13 +58,13 @@ Run the suite with Node 24 and Python 3.12 from the repository root. The browser
 ```sh
 python -m pip install playwright==1.62.0
 python -m playwright install chromium
-npm install --prefix ../perspectives-tools --ignore-scripts axe-core@4.11.1 gltf-validator@2.0.0-dev.3.10
-GLTF_VALIDATOR="$PWD/../perspectives-tools/node_modules/gltf-validator" AXE_PATH=../perspectives-tools/node_modules/axe-core/axe.min.js SHOWCASE=../captures sh tests/run.sh
+npm install --prefix ../perspectives-tools --ignore-scripts axe-core@4.11.1 gltf-validator@2.0.0-dev.3.10 typescript@5.9.3
+TYPESCRIPT_PATH="$PWD/../perspectives-tools/node_modules/typescript" GLTF_VALIDATOR="$PWD/../perspectives-tools/node_modules/gltf-validator" AXE_PATH=../perspectives-tools/node_modules/axe-core/axe.min.js SHOWCASE=../captures sh tests/run.sh
 ```
 
 If Chromium is already available set CHROMIUM to its absolute executable path and skip the browser download. Windows users can run the shell script with Git Bash or run the listed Node and Python tests individually. Omitting AXE_PATH skips axe. The optional tests/artwork.py renderer regenerates Assets/Crossing.png from the original procedural drawing. Run that renderer only in a working copy if you want to replace the texture.
 
-The perspective comparison in tests/optics.py requires WebGL 2. The interface falls back to a parallel image plane if it is unavailable. The script also tests that fallback. Set GLTF_VALIDATOR to the installed module directory for external format validation. Without it the node names and geometric target checks still run.
+The perspective comparison in tests/optics.py requires WebGL 2. The interface falls back to a parallel image plane if it is unavailable. The script also tests that fallback. Set GLTF_VALIDATOR to the installed module directory for external format validation. Without it the node names and geometric target checks still run. TYPESCRIPT_PATH enables a syntax and behavior rehearsal with test doubles, including a deliberately dropped Path event. Only the editor can verify the actual Leaf package, decorators and Preview interactions.
 
 To capture a silent simulator walkthrough run `SHOWCASE=../fresh-captures python tests/record.py` with FFmpeg and libx264 available. Use a fresh destination. For the captioned installation case use `SHOWCASE=../book-captures python tests/film-book.py` with FFmpeg drawtext. Both videos use timed browser frames. A real Lens Studio Preview recording is still required.
 

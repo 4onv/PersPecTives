@@ -1,15 +1,21 @@
-# SPECS import kit · source audit
+# PersPecTives · SPECS source kit for Lens Studio 5.26
 
 **Evidence boundary.** This kit is a glTF placement prefab source, JavaScript components and original assets. It requires Lens Studio to generate the actual scene, project identifiers, materials and SIK bindings. Structural validation cannot establish whether Lens Studio retains every node, applies scale correctly or runs these scripts. No Preview or device results have been recorded.
+
+## Start outside the editor
+
+Extract the full bundle, including Assets, native and devpost. From its root run `node native/check-kit.js` with Node 24. This reads the embedded glTF geometry, checks dimensions, indices, artwork and input names, and recomputes the divider fixture. [scene.json](scene.json) is an assembly guide for the builder. Lens Studio does not consume it. The original transparent PersPecTives.png is optional identity artwork. Keep it outside the measured print.
+
+After creating the real project, run `node native/check-kit.js --project "PATH_TO_SAVED_PROJECT"` from the kit. It looks for one .esproj and checks file presence for the Codex configuration and learner brief. Missing config returns exit code 2. The brief is expected to be absent before the interview. It never reads credentials, checks plugin operation or approves the brief. Confirm connectivity and approvals in the editor and Codex.
 
 ## Import order
 
 1. Complete the [official project and CLAD workflow](../devpost/native-workflow.md) in a fresh SPECS Base Template. Use a saved project with Lens Studio open before starting Codex. Confirm the MCP server and plugin separately. Work from the approved learner brief.
 2. Import GalleryRig.gltf into Scene Hierarchy. Enable metre-to-centimetre conversion once. Its data buffer is embedded. Keep named child nodes separate. Some importers discard empty nodes. If necessary restore Model and Readout using the transform table below. Verify GalleryOrigin's effective scale is unity in Lens units before attaching cm-based runtime geometry.
-3. Import Assets/UnitCube.obj, Assets/Crossing.png, Assets/GalleryAnchor.js and Assets/PersPecTives.js. Create double-sided unlit materials with a flat white base, one plain and one textured with Crossing.png. Check the cube mesh bounds itself span one Lens unit before applying runtime scales. Material, depth, winding and UV orientation require visual checks.
+3. Import Assets/UnitCube.obj, Assets/Crossing.png, Assets/GalleryAnchor.js, Assets/PressTarget.js and Assets/PersPecTives.js. Create double-sided unlit materials with a flat white base, one plain and one textured with Crossing.png. Check the cube mesh bounds itself span one Lens unit before applying runtime scales. Material, depth, winding and UV orientation require visual checks.
 4. Add the GalleryAnchor component on GalleryOrigin. Assign the tracked camera. Keep the root outside the camera hierarchy. Add the PersPecTives component on Model. Set the cube, artwork, unlit and camera inputs. Add a bright Text on Readout with space for four lines and assign it to status. Leave studyJson blank for the default study or paste narrow-divider.json.
-5. Assign the six scene objects below to the corresponding component fields. Bind SIK targeting to their visible plates through CLAD. Call the component's press(index) from the trigger event. The gate latches until head direction changes or leaves the target. If a controller fires while the head points away, verify that the next frame rearms. Test both event orders. No custom gesture or on-device camera recognition is needed. The component delays dwell for 1.2 s and rejects hidden target hierarchies.
-6. Expose clearRail() through a separate SIK target if the approved brief includes the continuous solution. readRail() returns JSON for verification. place() on GalleryAnchor explicitly recentres. The six standard targets remain usable without these extensions.
+5. Assign each control SceneObject to the Model field below. Use [Interaction Kit 4](https://docs.lensstudio.com/develop/frameworks/interaction-kit/get-started) from the SPECS Base Template. On each plate add one Box Collider of size 17.4 × 8.6 × 0.4 cm, centred locally, and one Interactable. Attach PressTarget.js to that same object. Set **interactable** to its Interactable and **controller** to Model’s PersPecTives script. Retain targeting feedback and MouseInteractor. Do not bind a second trigger callback. If a mesh imports as separate surfaces, put the components on the common named parent at the plate centre. Check hit volumes visually.
+6. The [Snap JavaScript interaction example](https://docs.lensstudio.com/get-started/coming-from-another-tool/lens-studio-for-unity) uses OnStartEvent and onTriggerEnd. Here the bridge maps the plate by SceneObject identity. Each target stays latched while the head points at it, rearms after one frame away and ignores hidden hierarchies. Dwell is 1.2 seconds. Try early cancellation, hold after activation, pinch during dwell, and pinch elsewhere while holding. Confirm only one edit per entry.
 
 | Child | Centre in local cm | Binding |
 |---|---|---|
@@ -19,10 +25,28 @@
 | Raise | 0, −28, 5 | liftButton · press(1) |
 | Reset | 21, −28, 5 | resetButton · press(2) |
 | Move | −21, −46, 5 | moveButton · press(3) |
-| All | 0, −46, 5 | allButton · press(4) |
+| Path | 0, −46, 5 | pathButton · press(4) |
 | Slide | 21, −46, 5 | slideButton · press(5) |
 
 The control faces and lettering are original triangle meshes. Each plate is 17.4 × 8.6 cm. At the proposed starting pose the six centre directions are more than 0.13 radians apart. The 0.065 radian dwell cones can overlap after walking, where nearest direction wins. Check comfort and move targets if needed. The glTF does not contain a second, static copy of the exhibit. The component creates it from measurements.
+
+**Actions.** Eye cycles 115, 160 and 95 cm. Raise clears the active eye. Reset restores the imported scene. Move toggles between centre and a nonzero imported viewpoint, otherwise it advances in 40 cm steps. Path runs clearRail() on the entire 240 cm line at the lower of the active and 95 cm eye heights. This is nominal geometry at the active distance only. Slide shifts the plinths for the samples and current eye. Inspect the path readout again after Slide. all() remains a sample-only script method. GalleryAnchor.place() recentres the group when called explicitly.
+
+## Preview test
+
+1. After learner approval, ask CLAD to adapt these reference scripts in the saved project. Follow [Snap’s LEAF setup](https://docs.lensstudio.com/build-with-ai/clad/tools/test-your-lens-with-leaf). Check Interaction Kit and Leaf are both 4.0.0 or newer. For Leaf, use Asset Library or the CLAD skill `/specs-leaf-install-packages`. Review the official plugin permission prompt with the owner. It requests filesystem, Asset Library and push-to-device access. Stop if approval is unavailable.
+2. Ask `/specs-leaf-write-scenarios` to integrate [DividerScenario.ts](leaf/DividerScenario.ts) and [PerspectivesIndex.ts](leaf/PerspectivesIndex.ts) into Assets/Tests and cover remaining approved criteria. The supplied files follow Snap’s documented API, with compilation pending. Add **only the index** to an enabled scene object. If an index already exists, merge the scenario entry there instead. Keep target names unique and place the Text directly on Readout.
+3. Paste [narrow-divider.json](narrow-divider.json) in Study JSON. Aim between plates to avoid accidental dwell. Select the SPECS device, reset [Interactive Preview](https://docs.lensstudio.com/get-started/connect-and-test/preview-lenses-for-specs), then use LEAF → New Session → + → **perspectives_divider** → Run, or `/specs-leaf-run-in-preview`. Filter Logger by that ID. A missing trigger, wrong fixture or incorrect readout must fail. Record the actual output. For a negative control in a disposable test copy change the expected 132 to 133, verify failure, restore and repeat.
+4. Repeat by hand with mouse hover and click for pinch, then by dwell. Check the printed canoe and occlusion geometry visually at each step. A text assertion cannot check UVs, depth, world locking or comfort. Close and reopen the saved project and repeat before recording real Preview.
+
+| Action after reset | Expected readout |
+|---|---|
+| Start at +20 cm | 76.7%, canoe hidden, 15/15 clear, Path +15 cm |
+| Move to centre, then Raise | 100%, canoe visible, still 117 cm, Path +15 cm |
+| Move back | 76.7%, canoe hidden |
+| Path | 132 cm, 100%, nominally clear, only 0.83 mm gap |
+| Reset, Eye | 115 cm eye, 100%, Path +15 cm for the lower eye |
+| Reset | Original 95 cm eye and 117 cm bottom |
 
 ## Documentation review
 

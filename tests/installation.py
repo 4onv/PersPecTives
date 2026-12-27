@@ -131,6 +131,7 @@ def flow(b,db):
         p.click("#bookClose")
         key=create(p)
         assert p.inner_text("#commitPage")=="R1 saved"
+        assert p.get_by_role("table", name="Revision 1 compared with the working layout").count()==1
         assert "Lift 20 cm" in p.inner_text("#toleranceNote")
         check_axe(p,"saved")
         p.click("#keyTools summary")
@@ -205,12 +206,17 @@ def flow(b,db):
         assert "<script" not in html and "Required lift 20 cm" in html and "PT1." not in html
         paper=b.new_page(offline=True)
         paper.set_content(html)
-        assert paper.locator("table").count()==5
+        assert paper.get_by_role("main").count()==1
+        assert paper.get_by_role("table",name="Saved viewpoints and nominal lifts in centimetres").count()==1
+        assert paper.get_by_role("img",name="Vertical section to the canoe. Eye 95 cm high").count()==1
+        assert paper.locator("table[aria-label]").count()==5
+        check_axe(paper,"saved report")
         assert paper.locator("dl dd").all_inner_texts()==["117 cm","-11.67 mm gap","132 cm","0.83 mm gap","137 cm","5.00 mm gap"]
         assert "All 15 samples pass. The path fails." in paper.inner_text("body")
         paper.set_viewport_size(dict(width=320,height=640))
         assert paper.evaluate("document.body.scrollWidth<=innerWidth")
         paper.set_viewport_size(dict(width=1200,height=940))
+        paper.screenshot(path=out/"Saved-report.png",full_page=True)
         paper.pdf(path=out/"Installation-book.pdf",prefer_css_page_size=True,print_background=True)
         paper.close()
         p.click("#loadPage")

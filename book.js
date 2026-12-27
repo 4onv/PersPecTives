@@ -310,7 +310,11 @@
       ["Plinths", saved.boxes.length, s.boxes.length],
     ];
     const facts = $("comparisonFacts");
-    facts.innerHTML = table(["Dimension", "R" + selected.n, "Working"], rows);
+    facts.innerHTML = table(
+      "Revision " + selected.n + " compared with the working layout",
+      ["Dimension", "R" + selected.n, "Working"],
+      rows,
+    );
 
     const allowance = selected.data.allowanceMm;
     const critical = a.critical;
