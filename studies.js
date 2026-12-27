@@ -2,6 +2,7 @@
 // Node uses the same measurement logic and printable layout as the browser.
 if (typeof module !== "undefined" && module.exports) {
   const kernel = require("./Assets/PersPecTives");
+  var reportMount = require("./margin");
   var gallery = kernel.gallery,
     audit = kernel.audit,
     sightBands = kernel.bands,
@@ -96,12 +97,12 @@ function paintPath() {
     by === null
       ? "Full line exceeds mount limit"
       : by
-        ? "Clear full line · raise " + by + " cm"
-        : "✓ Full line clear";
+        ? "Nominal line · raise " + by + " cm"
+        : "Nominal line clear";
   $("minimum").textContent =
     "From " +
     Math.min(95, s.eye) +
-    " cm eye height upward, across all 240 cm at this distance.";
+    " cm upward at this distance only. Ignores the gap target and pins.";
   const select = $("case");
   const index = installations.findIndex(
     ([, c]) =>
@@ -160,9 +161,46 @@ function table(head, rows) {
     "</tbody></table>"
   );
 }
-function reportBody(s) {
+function workingSummary() {
+  const { current, minimum, target, mm } = Mount.plan(
+    s,
+    [],
+    +$("gapTarget").value,
+  );
+  return (
+    "Vertical target " +
+    mm +
+    " mm. " +
+    (current
+      ? Mount.gapText(current.num / current.den, mm) +
+        " signed clearance at " +
+        Mount.location(current) +
+        ". "
+      : "No overlap. ") +
+    "Nominal lift " +
+    (minimum ? minimum.lift + " cm" : "beyond mount") +
+    ". Target lift " +
+    (target ? target.lift + " cm" : "beyond mount") +
+    ". This local export excludes pinned lines and saved revisions."
+  );
+}
+function reportBody(s, mm) {
+  const calc = reportMount || Mount;
+  const surface = (v) =>
+    calc.surface(v.visible, v.hiddenCm2).replace("<", "&lt;");
   const layouts = compareLayouts(s),
     first = layouts[0][1];
+  const { target, minimum } = calc.plan(s, [], mm);
+  if (
+    target?.lift &&
+    !layouts.some(([, l]) => l.scene.base === s.base + target.lift)
+  ) {
+    layouts.push([
+      mm + " mm target",
+      recordLayout({ ...s, base: s.base + target.lift }),
+    ]);
+  }
+  const samples = first.results.views.filter((v) => !v.lift).length;
   let body =
     "<small>PersPecTives &nbsp; / &nbsp; Installation record 01</small><h1>The Last Crossing</h1><p>Wall study · 80 × 60 cm print · bottom " +
     s.base +
@@ -187,19 +225,28 @@ function reportBody(s) {
       ]),
     );
   body +=
-    "<h2>Layout comparison</h2>" +
+    "<h2>Active distance · " +
+    mm +
+    " mm gap target</h2>" +
+    (samples === 15 && minimum?.lift !== 0
+      ? "<p><b>All 15 samples pass. The path fails.</b></p>"
+      : "") +
     table(
-      ["Layout", "Active", "Worst¹", "Clear²", "Base cm"],
+      ["Layout", "Active", "Worst¹", "Clear²", "Base cm", "Gap³"],
       layouts.map(([title, l]) => [
         title,
-        l.results.active.visible + "%",
-        l.results.worst + "%",
+        surface(l.results.active),
+        calc.worstSurface(l.results).replace("<", "&lt;"),
         l.results.views.filter((v) => !v.lift).length + " / 15",
         l.scene.base,
+        ((p) =>
+          p ? calc.gapText(p.num / p.den, mm).replace("<", "&lt;") : "Outside")(
+          calc.limit(l.scene, []),
+        ),
       ]),
     );
   body +=
-    "<p>¹ Lowest surface visibility across the active eye and grid. ² Grid positions with no contact. Shifts move every plinth. Only feasible changes within model limits appear.</p>";
+    "<p>¹ Lowest surface visibility across the active eye and grid. ² Clear grid positions. ³ Minimum signed gap along the full line. Target covers vertical clearance only.</p>";
   body +=
     "<h2>Measured print visibility · %</h2>" +
     table(
@@ -208,7 +255,7 @@ function reportBody(s) {
         eye + " cm",
         ...first.results.views
           .filter((v) => v.eye === eye)
-          .map((v) => v.visible + (v.lift ? "*" : "")),
+          .map((v) => surface(v).slice(0, -1) + (v.lift ? "*" : "")),
       ]),
     );
   body +=
@@ -234,7 +281,7 @@ function reportBody(s) {
     ". " +
     (lift === null
       ? "The mount cannot clear the full line."
-      : "Full line lift from " +
+      : "Nominal line lift from " +
         Math.min(95, s.eye) +
         " cm eye height upward at this distance is " +
         lift +
@@ -286,13 +333,17 @@ function bindStudies() {
       '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PersPecTives · Installation record</title><style>' +
       reportCss +
       "</style><body>" +
-      reportBody(s) +
+      "<small>Working layout · active distance only · local export</small>" +
+      "<p>" +
+      workingSummary() +
+      "</p>" +
+      reportBody(s, +$("gapTarget").value) +
       "</body></html>";
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([html], { type: "text/html;charset=utf-8" }),
     );
-    link.download = "PersPecTives-report.html";
+    link.download = "PersPecTives-working.html";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     status("Saved a printable report. Save study keeps an editable copy.");

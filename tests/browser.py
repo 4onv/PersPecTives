@@ -22,6 +22,7 @@ with sync_playwright() as pw:
         click("#guide button")
         click("#visitor")
         assert page.locator("#visitor").get_attribute("aria-pressed")=="true"
+        click("#single summary")
         click("#fix")
         assert score()=="100%" and page.locator("#fix").is_disabled()
         click('[data-eye="95"]')

@@ -20,14 +20,16 @@ Open **http://127.0.0.1:4173/**. There are no npm runtime packages. The process 
 
 ## Find a blind spot in 30 seconds
 
-Select **Narrow divider**. The 15 measurement cells are all clear, yet the canoe disappears 20 cm to the right of centre. At a 95 cm eye height, slide along **Between viewpoints**. The canoe is blocked from approximately +14.55 to +25.53 cm. Choose **Preview +15 cm**, drag the split across the print, then apply the change. The lowest modelled viewer now has an uninterrupted view along the entire 240 cm line at this distance. Use Undo to check the difference.
+Select **Narrow divider**. The 15 measurement cells are all clear, yet the canoe disappears 20 cm to the right of centre. At a 95 cm eye height, slide along **Between viewpoints**. The canoe is blocked from approximately +14.55 to +25.53 cm. Choose **Nominal +15 cm** and drag the split across the print. The art returns, yet the tightest ray passes only **0.83 mm** above the plinth. Switch to **5 mm target +20 cm** to compare the higher mount. This is the default recommendation for that example target. Both proposals show 100% of the surface. Only one reaches the selected gap.
 
-Switch to **Two display cases** to examine overlapping sightlines from the left, or **Single plinth** for the centred installation. Choose **Printable report** to download a self-contained HTML record. Open it in any browser and print or save as PDF. It includes physical dimensions, the sampled grid, continuous spans and candidate adjustments. Save study exports editable JSON separately.
+The **Eye** and **Gap** selectors stay beside the artwork on phones. Eye jumps between 95, 115 and 160 cm. The inspector slider accepts intermediate heights. Gap sets a vertical design allowance from 0 to 20 mm. The limiting line shows one offset that produces the smallest separation, the eye height tested, the perpendicular wall distance and the plinth. A pin identifies a viewing line, so the tightest offset can be between pins.
+
+Switch to **Two display cases** to examine overlapping sightlines from the left, or **Single plinth** for the centred installation. Choose **Working report** to download a self-contained HTML record. Open it in any browser and print or save as PDF. It includes physical dimensions, the sampled grid, continuous spans and candidate adjustments. Save study exports editable JSON separately.
 
 ## Check an installation before moving it
 
 1. In the server workspace, pin the current +20 cm position. Set the lateral offset to 0 and pin the centre. Return to +20. Select **Save layout** and bind the first revision. Keep its editor key private.
-2. Apply the nominal 15 cm lift. Save R2 and inspect the signed gap in the installation book. The nearest ray clears the divider by just **0.83 mm**.
+2. Choose **Nominal +15 cm** and apply it. Save R2 and inspect the signed gap in the installation book. The nearest ray clears the divider by just **0.83 mm**.
 3. Try the default example of a 5 mm vertical allowance. Preview a **137 cm** mount, 5 cm above R2. Apply it, save R3 and export the two-page report. Change the target to match a real measurement plan. It has no regulatory significance.
 4. Inspect any earlier revision without editing it. To restore a proposal, load its measurements into the working scene and save a new revision. Pinned positions retain their eye height, lateral offset and distance while the layout changes.
 
@@ -36,7 +38,7 @@ Switch to **Two display cases** to examine overlapping sightlines from the left,
 1. Choose **Visitor view**, then compare 160 and 95 cm. Locate the canoe to see its anchor through the obstruction. The marker is an annotation. The printed canoe stays behind the plinth.
 2. **Elevation** hatches the hidden surface. **Cutaway** traces twelve representative rays. **Plan** lets you drag the eye or move a plinth laterally. The two plan axes use different display scales.
 3. Under **Adjust gallery dimensions**, measure from the wall below the centre of the print. Positive x points right when facing it. Enter the visitor's perpendicular wall distance, each plinth's centre offset, width, gap behind it, depth and height. All measurements use whole centimetres. A second plinth can overlap the first in projection.
-4. Select any of the 15 positions in the comparison table to inspect that view. **This eye only** targets the selected position. The two actions under **Clear the samples** consider that eye and all 15 points. Undo compares alternatives. Reset returns to the reference gallery.
+4. Select any of the 15 positions in the comparison table to inspect that view. Expand **Single viewpoint only** for a lift that ignores the path and gap target. The two actions under **Clear the samples** consider that eye and all 15 points. Undo compares alternatives. Reset returns to the reference gallery.
 5. Save a local JSON study for a colleague. Reopening it validates dimensions and recomputes all results. No visitor identities or images are stored.
 
 The **Single plinth** starting view is **53.6%** clear at 115 cm. Raising by 28 cm clears this eye but leaves the 95 cm centre at 66.1%. From the initial state either raise the print **49 cm** or translate the plinth **113 cm right** to clear the 15 samples and current eye. The alternative matters when the wall mount cannot move.

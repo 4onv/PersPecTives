@@ -188,8 +188,7 @@ function render() {
               ? "Parallel image plane."
               : "30° vertical field of view.")
           : "Solid rays pass over or beside the plinth. Dashed rays intersect it.";
-  $("score").textContent =
-    (m.visible === 100 && m.area > 1e-7 ? ">99.9" : m.visible) + "%";
+  $("score").textContent = Mount.surface(m.visible, m.area);
   const limited = s.base + m.lift > 180;
   $("note").textContent = limited
     ? "The mount stops at 180 cm. Lower or shift the plinth."
@@ -198,8 +197,8 @@ function render() {
           ? Math.ceil(m.area - 1e-9).toLocaleString("en-US") +
             " of 4,800 cm² hidden."
           : "The bottom edge touches a sightline.") +
-        " Raise the print to clear this view."
-      : "Clear at this position. Check the other viewpoints below.";
+        " Check the full path before moving the print."
+      : "Clear at this eye. Check the gap across every line.";
   for (let [id] of definitions) {
     let val = id === "top" ? s.boxes[0].top : s[id];
     $(id).value = val;
@@ -219,9 +218,9 @@ function render() {
       : "✓ Clear here";
   $("distance").textContent =
     "Lateral offset in cm · " + s.distance + " cm from wall";
-  q.views.forEach(({ eye, x, visible, lift }, i) => {
+  q.views.forEach(({ eye, x, visible, lift, hiddenCm2 }, i) => {
     const cell = $("cell" + i);
-    cell.textContent = visible;
+    cell.textContent = Mount.surface(visible, hiddenCm2).slice(0, -1);
     cell.style.background = lift
       ? "hsl(23, 58%, " + (79 + visible * 0.15) + "%)"
       : "#b8d8c7";
@@ -233,7 +232,7 @@ function render() {
         " cm eye, " +
         x +
         " cm offset, " +
-        visible +
+        cell.textContent +
         " percent visible" +
         (lift ? ", raise " + lift + " cm" : ", clear"),
     );
@@ -255,8 +254,8 @@ function render() {
       ? "The current position fails outside the grid checks. "
       : "") +
     "Lowest visibility including the current viewpoint is " +
-    q.worst +
-    "%.";
+    Mount.worstSurface(q) +
+    ".";
   $("decision").textContent = q.lift
     ? "Compare the smallest whole-centimetre lift with a horizontal move of the entire plinth arrangement."
     : "All sampled positions have a clear line of sight to the entire print.";
@@ -483,7 +482,7 @@ function stopDwell() {
 }
 function wireDwell() {
   for (const button of document.querySelectorAll(
-    "nav button,[data-eye],td button,#fix,#all,#shift,#undo,#rail",
+    "nav button,[data-eye],td button,#fix,#all,#shift,#undo,#rail,#alternate,#tryChange,#adopt,#dismiss",
   )) {
     button.onpointerenter = (e) => {
       if (
@@ -718,7 +717,12 @@ function wireTour() {
 }
 
 buildUI();
-if (typeof measureScene !== "function" || typeof galleryView !== "function") {
+if (
+  typeof measureScene !== "function" ||
+  typeof galleryView !== "function" ||
+  typeof Mount === "undefined" ||
+  typeof wireStudio !== "function"
+) {
   $("note").textContent =
     "Geometry unavailable. Extract the entire ZIP and reopen index.html.";
   document

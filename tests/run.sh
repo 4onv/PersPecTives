@@ -6,6 +6,7 @@ for test in browser workflow drag projection optics report; do python -u "tests/
 if [ -n "${AXE_PATH:-}" ]; then python -u tests/accessibility.py; fi
 node tests/book-api.js
 python -u tests/book-oracle.py
+python -u tests/clearance.py
 python -u tests/endurance.py
 python -u tests/installation.py
 

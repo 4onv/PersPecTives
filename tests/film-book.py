@@ -57,8 +57,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         snap(3.8)
         p.click("#section")
         snap(2.6)
-        chapter("Compare the original mount with a 15 cm lift.")
-        p.click("#tryChange")
+        chapter("Start with the smallest lift that clears the path, just 15 cm.")
+        p.click("#alternate")
         p.mouse.move(0,0)
         for split in [64,*range(62,8,-3),*range(10,95,3),*range(94,63,-3)]:
             p.locator("#reveal").fill(str(split))
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         snap(1.9)
         p.click("#adopt")
         p.mouse.move(1,1)
-        chapter("The print clears. But how much room is there for installation error?")
+        chapter("The full print is visible. Only 0.83 mm separates the ray and the divider.")
         assert p.input_value("#base")=="132"
         snap(4.0)
         p.click("#bookOpen")
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         snap(3.6)
         p.click("#commitPage")
         expect(p.locator("#sheets")).to_have_value("2")
-        chapter("The server checks both pinned views. The tightest gap is just 0.83 mm.")
+        chapter("The server checks both viewing lines. R2 still misses the 5 mm target.")
         assert "0.83 mm" in p.inner_text("#toleranceNote")
         snap(5)
         chapter("For a 5 mm vertical allowance, lift the print another 5 cm.")
@@ -90,6 +90,11 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         assert "5.00 mm" in p.inner_text("#toleranceNote")
         chapter("Revision 3 meets the target. Export the measurements for a physical check.")
         snap(3.1)
+        p.select_option("#sheets","1")
+        expect(p.locator("#exportScope")).to_contain_text("saved R1")
+        assert p.input_value("#base")=="137"
+        chapter("Review the original R1 measurements. The working mount stays at 137 cm.")
+        snap(3.5)
         with p.expect_download() as doc:
             p.click("#printPage")
         report=d/doc.value.suggested_filename
@@ -99,7 +104,9 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         assert p.locator("h1").first.inner_text()=="Viewpoint register"
         assert p.locator("table").count()==5
         p.mouse.move(1,1)
-        snap(4.3)
+        assert p.locator("dl dd").all_inner_texts()[2:]==["132 cm","0.83 mm gap","137 cm","5.00 mm gap"]
+        chapter("Two lifts give 100% visibility. Only the 137 cm mount meets this target.")
+        snap(5.0)
         browser.close()
     finally:
         server.terminate()

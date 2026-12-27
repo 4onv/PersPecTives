@@ -86,14 +86,29 @@
           <div class="meter">
             <div id="result" aria-live="polite" aria-atomic="true">
               <h2 id="score">—</h2>
-              <div><span>In view</span><b id="detailState"></b></div>
+              <div><span>Surface in view</span><b id="detailState"></b></div>
             </div>
-            <span id="reviewStats" role="status" hidden></span
-            ><button id="tryChange">Preview adjustment</button>
+            <span id="reviewStats" role="status" hidden></span>
+            <div id="limitState" role="status" aria-atomic="true">
+              <strong id="gapStatus"></strong><span id="constraint"></span>
+            </div>
+            <button id="tryChange">Preview adjustment</button>
             <div id="review" hidden>
               <button id="dismiss">Cancel</button
               ><button id="adopt">Apply</button>
             </div>
+          </div>
+          <div id="bench">
+            <label
+              >Eye<select id="quickEye" aria-label="Eye height preset"></select
+            ></label>
+            <label
+              >Gap<select
+                id="gapTarget"
+                aria-label="Gap target at plinth"
+              ></select
+            ></label>
+            <button id="alternate"></button>
           </div>
           <div id="pathAlert">
             <strong id="exception"></strong><span id="extent"></span>
@@ -119,7 +134,11 @@
             ><button data-eye="160">160 cm</button>
           </div>
           <div id="sliders"></div>
-          <button id="fix" class="primary">Raise artwork</button>
+          <details id="single">
+            <summary>Single viewpoint only</summary>
+            <p>Ignores the rest of the path and the gap target.</p>
+            <button id="fix">Raise artwork</button>
+          </details>
           <button id="calibrate">
             Adjust gallery dimensions <span>+</span>
           </button>
@@ -195,7 +214,7 @@
         </div>
       </section>
       <footer>
-        <button id="sheet">Printable report ↓</button
+        <button id="sheet">Working report ↓</button
         ><button id="save">Save study ↓</button
         ><label class="file"
           >Open study ↑<input
@@ -229,6 +248,13 @@
         hover selection works on view modes, preset heights, sampled positions
         and adjustment buttons. Leave the target to rearm. Escape stops hover
         selection.
+      </p>
+      <p>
+        Eye changes the viewpoint. Gap selects a minimum vertical clearance at
+        the plinth. Preview uses the full path at every working distance,
+        including pins. Nominal compares strict line of sight alone. A 100% area
+        can still touch an edge. Gap is a modelling choice, not a safety
+        standard.
       </p>
       <p>
         The viewing line checks every lateral offset from −120 to +120 cm at one
@@ -268,6 +294,7 @@
     <script src="Assets/PersPecTives.js"></script>
     <script src="gallery.js"></script>
     <script src="optics.js"></script>
+    <script src="margin.js"></script>
     <script src="studies.js"></script>
     <script src="studio.js"></script>
     <script src="app.js"></script>

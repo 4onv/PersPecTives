@@ -170,7 +170,13 @@ function audit(s) {
     var m = measureScene(viewAt(s, x, e));
     lift = Math.max(lift, m.lift);
     worst = Math.min(worst, m.percent);
-    return { x: x, eye: e, visible: m.visible, lift: m.lift };
+    return {
+      x: x,
+      eye: e,
+      visible: m.visible,
+      lift: m.lift,
+      hiddenCm2: m.area,
+    };
   }
   [95, 115, 160].forEach(function (e) {
     [-80, -40, 0, 40, 80].forEach(function (x) {

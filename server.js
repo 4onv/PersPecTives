@@ -125,6 +125,7 @@ function publicFiles() {
     "studies.js",
     "optics.js",
     "studio.js",
+    "margin.js",
     "section.js",
     "book.css",
     "book.js",

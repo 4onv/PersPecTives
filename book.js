@@ -8,7 +8,7 @@
     `
     <div id="bookbar">
       <button id="bookOpen"><span class="binding" aria-hidden="true"></span> Installation book</button>
-      <span id="bookState"></span>
+      <span id="bookState" role="status" aria-atomic="true"></span>
       <button id="pinView">+ Pin view</button><button id="saveRevision">Save revision</button>
     </div>`,
   );
@@ -26,10 +26,10 @@
           <div id="plateLegend"></div>
           <div id="signature"></div>
           <div id="printouts" hidden>
-            <button id="printPage">Print report ↓</button>
+            <strong id="exportScope"></strong><button id="printPage">Print report ↓</button>
             <button id="exportPage">Revision JSON ↓</button>
             <button id="nativePage">Lens study ↓</button>
-            <p>Exports use the selected saved revision. Lens study contains only the measured scene for manual import.</p>
+            <p>Downloads exclude your working changes. Lens study contains one scene for manual import.</p>
           </div>
         </div>
         <div class="sheets">
@@ -47,7 +47,7 @@
             </form>
           </div>
           <div id="bound" hidden>
-            <div class="sheetLabel"><label for="sheets">Revision</label><button id="refresh">Check latest ↻</button></div>
+            <div class="sheetLabel"><label for="sheets">Saved revision for export</label><button id="refresh">Check latest ↻</button></div>
             <select id="sheets"></select>
             <div id="comparisonFacts"></div>
             <button class="outline" id="loadPage"></button>
@@ -58,7 +58,7 @@
             </div>
           </div>
           <div id="allowance">
-            <label for="millimetres">Vertical clearance at plinth</label>
+            <label for="millimetres">Working gap target at plinth</label>
             <select id="millimetres"><option value="0">Strict line of sight only</option><option value="2">At least 2 mm</option><option value="5" selected>At least 5 mm</option><option value="10">At least 10 mm</option><option value="20">At least 20 mm</option></select>
             <p id="toleranceNote">Checked across the active and pinned distances when saved. Includes no allowance for lateral error.</p>
             <button id="fit" class="outline" hidden></button>
@@ -94,6 +94,19 @@
     conflict = false,
     reviewed = false,
     busy = false;
+  workingPins = () => pins;
+  let failed = "";
+  function chooseAllowance(mm) {
+    const sel = $("millimetres");
+    if (![...sel.options].some((o) => +o.value === mm))
+      sel.add(new Option("At least " + mm + " mm", mm));
+    sel.value = mm;
+    $("gapTarget").value = mm;
+  }
+  document.addEventListener("gapchange", () => {
+    chooseAllowance(+$("gapTarget").value);
+    bar();
+  });
   const scene = () => copy(s);
   const draft = () => ({
     scene: scene(),
@@ -136,15 +149,24 @@
         active.head
       : "Installation book";
     $("bookOpen").lastChild.textContent = " " + name;
-    $("bookState").textContent = !active
+    const label = !active
       ? "Local server · draft"
-      : !editable()
-        ? "Viewer · R" + active.head
-        : conflict
-          ? "Newer revision available"
+      : conflict
+        ? "Conflict · draft kept"
+        : !editable()
+          ? "Viewer · R" + active.head + (dirty() ? " · exploring" : "")
           : dirty()
-            ? "Unsaved changes"
-            : "Saved on this server";
+            ? "Draft · latest R" + active.head
+            : "Saved · R" + active.head;
+    const status = failed || label;
+    if ($("bookState").textContent !== status)
+      $("bookState").textContent = status;
+    $("bookState").classList.toggle(
+      "changed",
+      !!failed || conflict || !!dirty(),
+    );
+    $("bookOpen").setAttribute("aria-describedby", "bookState");
+    $("gapTarget").disabled = !editable();
     $("pinView").textContent = pins.some((p) => same(p, point()))
       ? "Pinned ✓"
       : "+ Pin view";
@@ -185,8 +207,8 @@
         "</b><span>" +
         fmt(p) +
         " cm</span><strong>" +
-        result.visible +
-        "%</strong>";
+        Mount.surface(result.visible, result.area).replace("<", "&lt;") +
+        "</strong>";
       btn.title = past
         ? "Load saved layout and view"
         : "Use this viewpoint on the working layout";
@@ -231,8 +253,11 @@
     $("plateDrawing").innerHTML = sectionPlate(p, m);
     $("plateLegend").innerHTML =
       "<span>" +
-      m.visible +
-      "% in view</span><span>" +
+      Mount.surface(m.visible, m.hiddenCm2 ?? measureScene(p).area).replace(
+        "<",
+        "&lt;",
+      ) +
+      " in view</span><span>" +
       (m.blocked ? "Canoe hidden" : "Canoe visible") +
       "</span>";
     $("signature").textContent =
@@ -249,12 +274,39 @@
     const a = selected.results,
       now = measureScene(s);
     const saved = selected.data.scene;
+    const current = workingPlan().current;
+    $("exportScope").textContent =
+      "Exports · saved R" +
+      selected.n +
+      " · " +
+      saved.base +
+      " cm mount" +
+      (same(draft(), selected.data) ? "" : " · differs from working");
+    $("printPage").textContent = "R" + selected.n + " report ↓";
     const rows = [
       ["Print bottom", saved.base + " cm", s.base + " cm"],
       ["Eye height", saved.eye + " cm", s.eye + " cm"],
       ["Offset", saved.x + " cm", s.x + " cm"],
       ["Wall distance", saved.distance + " cm", s.distance + " cm"],
-      ["Surface in view", m.visible + "%", now.visible + "%"],
+      [
+        "Surface in view",
+        Mount.surface(m.visible, m.hiddenCm2).replace("<", "&lt;"),
+        Mount.surface(now.visible, now.area).replace("<", "&lt;"),
+      ],
+      [
+        "Target gap",
+        selected.data.allowanceMm + " mm",
+        $("millimetres").value + " mm",
+      ],
+      [
+        "Tightest gap",
+        a.critical
+          ? Mount.gapText(a.critical.gap, selected.data.allowanceMm)
+          : "Outside",
+        current
+          ? Mount.gapText(current.num / current.den, +$("millimetres").value)
+          : "Outside",
+      ],
       ["Plinths", saved.boxes.length, s.boxes.length],
     ];
     const facts = $("comparisonFacts");
@@ -269,9 +321,9 @@
       " · " +
       (critical
         ? "Tightest gap " +
-          (critical.gap * 10).toFixed(2) +
-          " mm at " +
-          (critical.view ? "P" + critical.view : "the active distance") +
+          Mount.gapText(critical.gap, allowance) +
+          " at " +
+          Mount.location(critical) +
           ". "
         : "No lateral overlap. ") +
       (extra === null
@@ -284,7 +336,7 @@
             " mm across all saved lines."
           : "All saved lines meet the " + allowance + " mm target.") +
       (allowance !== +$("millimetres").value
-        ? " Save to check the changed target."
+        ? " This calculation uses the saved target. The gallery previews the working one."
         : "");
     $("fit").hidden = !editable() || !extra || !same(draft(), selected.data);
     $("fit").textContent =
@@ -307,6 +359,7 @@
   }
   function paint() {
     bar();
+    updateBench();
     $("newPage").hidden = !!active;
     $("millimetres").disabled = !editable();
     if (!active) {
@@ -391,11 +444,15 @@
     if (!editable() || pins.length >= 8 || pins.some((p) => same(p, point())))
       return;
     pins.push(point());
+    endComparison();
     bar();
     if (dlg.open) paint();
   };
   $("addPoint").onclick = $("pinView").onclick = add;
-  $("millimetres").onchange = paint;
+  $("millimetres").onchange = () => {
+    chooseAllowance(+$("millimetres").value);
+    paint();
+  };
   $("fit").onclick = () => {
     if (
       !selected ||
@@ -404,16 +461,12 @@
     )
       return;
     close();
-    previewChange(selected.results.allowanceLift, selected.data.allowanceMm);
+    previewChange();
     $("scene").scrollIntoView({ block: "center" });
   };
   function restore(data) {
     pins = copy(data.views);
-    const sel = $("millimetres");
-    const mm = data.allowanceMm ?? 5;
-    if (![...sel.options].some((o) => +o.value === mm))
-      sel.add(new Option("At least " + mm + " mm", mm));
-    sel.value = mm;
+    chooseAllowance(data.allowanceMm ?? 5);
     historyStack = [];
     s = copy(data.scene);
     mode = "visitor";
@@ -450,6 +503,12 @@
       redirect: "error",
       signal: AbortSignal.timeout(10000),
     });
+    failed =
+      res.status === 401 && active
+        ? "Key rejected · local view"
+        : res.status >= 500
+          ? "Storage error · check latest"
+          : "";
     if (!res.ok) {
       const msg = await res.json();
       if (res.status === 412) {
@@ -477,6 +536,8 @@
     try {
       await fn();
     } catch (e) {
+      if (e.name === "TypeError" || e.name === "TimeoutError")
+        failed = "Offline · local copy";
       paint();
       announce(
         e.name === "TypeError" || e.name === "TimeoutError"
@@ -486,6 +547,7 @@
     } finally {
       busy = false;
       dlg.inert = false;
+      bar();
     }
   }
   function accept(doc) {
@@ -640,6 +702,7 @@
     )
       return;
     key = "";
+    failed = "";
     pins = [];
     active = selected = null;
     reviewed = conflict = false;
@@ -660,7 +723,7 @@
     }
   });
   $("report").textContent =
-    "Save study exports this layout locally. Installation book keeps revisions on this server.";
+    "Working report covers this layout at its active distance. Export saved revisions and pinned lines from the installation book.";
   restore({ scene: installations[2][1], views: [] });
   bar();
 })();

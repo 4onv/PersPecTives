@@ -18,7 +18,7 @@ Use the browser Walkthrough to rehearse. The actual competition film must use re
 
 ## A sharper close for the live simulator
 
-Rehearse Narrow divider with the exhibition lead. Explain that the 15 sample dots represent positions. Ask where to look for a problem when every dot is clear. Sweep from centre to +20 cm at the 95 cm eye, then look at the gap in the continuous line. The canoe disappears even though 76.7% of the print remains visible. Lift the print by 15 cm to clear the line. Undo, download the installation record and use the dimensions to set up a physical mock-up. The continuous solution is exposed by a script method in the native source. It still needs a bound control and real Preview evidence before including it in a native demonstration.
+Rehearse Narrow divider with the exhibition lead. Explain that the 15 sample dots represent positions. Ask where to look for a problem when every dot is clear. Sweep from centre to +20 cm at the 95 cm eye, then look at the gap in the continuous line. The canoe disappears even though 76.7% of the print remains visible. Use Nominal +15 cm to clear the line. Show the 0.83 mm gap at the top of the divider. Compare with the 20 cm lift for a 5 mm target. Export the saved R1 report and use the dimensions to set up a physical mock-up. The continuous solution is exposed by a script method in the native source. It still needs a bound control and real Preview evidence before including it in a native demonstration.
 
 ## Design studies and authorship
 

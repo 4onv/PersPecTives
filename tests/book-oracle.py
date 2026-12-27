@@ -47,6 +47,45 @@ def minimum_mount(scene,views,mm):
                 bottom=max(bottom,math.ceil(h) if mm else math.floor(h)+1)
     return None if bottom>180 else bottom-scene['base']
 
+def check_limit(scene, views, lift, actual):
+    """Enumerate projected corner crossings, then confirm the reported
+    witness actually connects an allowed eye to some point on the print."""
+    if lift is None:
+        assert actual is None
+        return
+    base=scene['base']+lift
+    positions=[scene,*views]
+    smallest=None
+    for point in positions:
+        D=point["distance"]
+        for box in scene["boxes"]:
+            near, far=F(box["near"],D), F(box["near"]+box["depth"],D)
+            candidates={near,far}
+            for side in (-1,1):
+                for u in (-40,40):
+                    for x in (-120,120):
+                        t=F(2*box["x"]+side*box["width"]-2*u,2*(x-u))
+                        if near<=t<=far:candidates.add(t)
+            for t in candidates:
+                xs=[(1-t)*u+t*x for u in (-40,40) for x in (-120,120)]
+                if min(xs)>box["x"]+F(box["width"],2) or max(xs)<box["x"]-F(box["width"],2):continue
+                signed=(1-t)*base+t*min(point['eye'],95)-box["top"]
+                if smallest is None or signed<smallest:smallest=signed
+    if smallest is None:
+        assert actual is None
+        return
+    assert math.isclose(actual["gap"],float(smallest),abs_tol=1e-10)
+    pt=positions[actual["view"]]
+    box=scene['boxes'][actual["index"]]
+    assert actual['eye']==min(95,pt['eye']) and actual['distance']==pt['distance']
+    z=actual['depth']
+    x=actual['x']
+    assert -120<=x<=120 and box['near']<=z<=box['near']+box['depth']
+    t=z/pt['distance']
+    assert (1-t)*40+t*x>=box['x']-box['width']/2-1e-9
+    assert (1-t)*(-40)+t*x<=box['x']+box['width']/2+1e-9
+    assert math.isclose((1-t)*base+t*actual['eye']-box['top'],float(smallest),abs_tol=1e-10)
+
 def ray(s,u,v):
     # Parameter runs along the ray from visitor to artwork.
     for b in s["boxes"]:
@@ -83,6 +122,8 @@ def run(url):
         assert r["head"]==i+1 and r['revision']['data']==payload
         assert a['lineLift']==minimum_mount(scene,views,0)
         assert a['allowanceLift']==minimum_mount(scene,views,mm)
+        for lift,field in [(0,"critical"),(a['lineLift'],"nominalGap"),(a['allowanceLift'],"targetGap")]:
+            check_limit(scene,views,lift,a[field])
         assert len(a['samples'])==len(views)
         for pt,p in zip([scene,*views],[a['active'],*a['samples']]):
             t={**scene,**pt}
@@ -98,7 +139,7 @@ def run(url):
             partial+=1
             rays+=n
     assert err<0.45 and partial>=20
-    print(f"240 revisions, 480 exact rational mount checks, {intervals:,} interval probes, {rays:,} area rays. Max difference {err:.4f} percentage points.")
+    print(f"240 revisions, 480 exact rational mount checks, 720 limiting gap or infeasibility checks, {intervals:,} interval probes, {rays:,} area rays. Max difference {err:.4f} percentage points.")
 
 if __name__=="__main__":
     with serve() as url:

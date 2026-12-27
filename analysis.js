@@ -1,4 +1,5 @@
 "use strict";
+const Mount = require("./margin");
 const sectionPlate = require("./section");
 const k = require("./Assets/PersPecTives");
 const { reportBody, reportCss, table } = require("./studies");
@@ -62,23 +63,9 @@ function study(input) {
   }
   return result;
 }
-// Minimum vertical separation from the top of any plinth, measured at the plinth.
-// The horizontal sweep covers the entire lower edge and every x on the 240 cm line.
-// At depth z their convex combinations cover [−40−80z/D,40+80z/D].
-// Clip against the solid, then minimize a linear function at the depth endpoints.
 function clearance(s) {
-  const e = Math.min(95, s.eye),
-    D = s.distance;
-  let tight = null;
-  s.boxes.forEach((b, i) => {
-    const lo = Math.max(b.near, ((Math.abs(b.x) - b.width / 2 - 40) * D) / 80),
-      hi = b.near + b.depth;
-    if (lo > hi) return;
-    const z = e < s.base ? hi : lo;
-    const gap = ((D - z) * s.base + z * e) / D - b.top;
-    if (!tight || gap < tight.gap) tight = { index: i, depth: z, gap };
-  });
-  return tight;
+  const p = Mount.describe(Mount.limit(s, []));
+  return p && { index: p.index, depth: p.depth, gap: p.gap };
 }
 function inspect(scene) {
   const m = k.measure(scene);
@@ -93,22 +80,6 @@ function inspect(scene) {
     clearance: clearance(scene),
   };
 }
-// Required vertical clearance at the solid. This does not change the
-// measured boxes or nominal strict-contact semantics used by the Lens.
-function reserveLift(scene, views, mm) {
-  const lines = [scene, ...views.map((point) => ({ ...scene, ...point }))];
-  function enough(base) {
-    return lines.every((line) => {
-      const obstacle = clearance({ ...line, base });
-      return (
-        !obstacle || (obstacle.gap > 1e-9 && obstacle.gap * 10 >= mm - 1e-9)
-      );
-    });
-  }
-  // Exhaust the finite integer mount range independently of corridorLift.
-  for (let h = scene.base; h <= 180; h++) if (enough(h)) return h - scene.base;
-  return null;
-}
 function analyse({ scene, views, allowanceMm }) {
   const grid = k.audit(scene);
   const samples = views.map((v) => inspect({ ...scene, ...v }));
@@ -116,18 +87,20 @@ function analyse({ scene, views, allowanceMm }) {
   const needed = Math.max(grid.lift, ...samples.map((v) => v.lift));
   const lines = [active, ...samples].map((v) => v.lineLift);
   const lift = lines.includes(null) ? null : Math.max(...lines);
-  const allowanceLift = reserveLift(scene, views, allowanceMm);
-  const critical =
-    [active, ...samples]
-      .map((p, i) => p.clearance && { ...p.clearance, view: i })
-      .filter(Boolean)
-      .sort((a, b) => a.gap - b.gap)[0] || null;
+  const plan = Mount.plan(scene, views, allowanceMm);
+  const allowanceLift = plan.target?.lift ?? null;
+  const critical = Mount.describe(plan.current);
+  // Cross-check inverse projection of the corridor against the ray-fan minimum.
+  if ((plan.minimum?.lift ?? null) !== lift)
+    throw new Error("Inconsistent line clearance");
   return {
     active,
     grid,
     samples,
     allowanceLift,
     critical,
+    nominalGap: Mount.describe(plan.minimum?.limit),
+    targetGap: Mount.describe(plan.target?.limit),
     shift: k.slide(scene),
     pointLift: needed + scene.base <= 180 ? needed : null,
     lineLift: lift,
@@ -135,10 +108,33 @@ function analyse({ scene, views, allowanceMm }) {
 }
 function report(book, revision) {
   const { scene, views, allowanceMm } = revision.data;
-  const { active, samples, lineLift, allowanceLift, critical } = analyse(
-    revision.data,
-  );
-  const gap = active.clearance;
+  const {
+    active,
+    samples,
+    lineLift,
+    allowanceLift,
+    critical,
+    nominalGap,
+    targetGap,
+  } = analyse(revision.data);
+  const schedule = (title, lift, p) => {
+    const bottom = lift === null ? "Over limit" : scene.base + lift + " cm";
+    const gap =
+      lift === null
+        ? "Above 180 cm"
+        : p
+          ? Mount.gapText(p.gap, allowanceMm).replace("<", "&lt;") + " gap"
+          : "No overlap";
+    return (
+      "<div><dt>" +
+      title +
+      "</dt><dd>" +
+      bottom +
+      "</dd><dd>" +
+      gap +
+      "</dd></div>"
+    );
+  };
   const list = [{ ...scene }, ...views].map((p, i) => {
     const v = i ? samples[i - 1] : active;
     return [
@@ -146,7 +142,7 @@ function report(book, revision) {
       p.x,
       p.eye,
       p.distance,
-      v.visible + "%",
+      Mount.surface(v.visible, v.hiddenCm2).replace("<", "&lt;"),
       v.blocked ? "Hidden" : "Clear",
       v.lineLift === null ? "Limit" : v.lineLift,
     ];
@@ -156,6 +152,7 @@ function report(book, revision) {
     revision.n +
     "</title><style>" +
     reportCss +
+    "dl{display:grid;grid-template-columns:repeat(3,1fr);padding:.8em 0;border-block:1px solid #758278;break-inside:avoid}dl div+div{border-left:1px solid #b3b8aa;padding-left:1em}dt{color:#7c3717;font-weight:600}dd{margin:0}dd:first-of-type{font:1.75em Georgia,serif;margin:.2em 0}dd+dd{font-variant-numeric:tabular-nums}@media(max-width:540px){dl div+div{padding-left:.4em}dd:first-of-type{font-size:1.4em}}" +
     "svg{display:block;margin:0 auto;width:100%;max-height:82mm;font:16px monospace;background:#efeee5}figure{margin:1.2em 0;break-inside:avoid}figcaption{font-size:.9em;margin:.5em 0}</style><body><small>" +
     book.wing +
     " gallery · Bay " +
@@ -165,8 +162,11 @@ function report(book, revision) {
     " · " +
     revision.at.slice(0, 16).replace("T", " ") +
     " UTC" +
-    "</small><h1>Viewpoint register</h1>" +
-    "<figure>" +
+    "</small><h1>Viewpoint register</h1><dl>" +
+    schedule("Saved · R" + revision.n, 0, critical) +
+    schedule("Nominal", lineLift, nominalGap) +
+    schedule(allowanceMm + " mm target", allowanceLift, targetGap) +
+    "</dl><figure>" +
     sectionPlate(scene, active) +
     "<figcaption>Section through active eye and canoe · " +
     (active.blocked ? "Dashed ray meets a plinth." : "The target is visible.") +
@@ -175,36 +175,31 @@ function report(book, revision) {
       ["Point", "x", "Eye", "Wall", "Visible", "Canoe", "Line lift"],
       list,
     ) +
-    "<p>Lengths in cm. The line lift tests a 240 cm span from the lower of 95 cm and each saved eye height at that point’s wall distance.</p><p><b>Lift covering every listed line</b> · " +
-    (lineLift === null ? "Exceeds mount limit" : lineLift + " cm") +
-    ".</p><p>At the active distance the lowest modelled ray " +
-    (gap === null
-      ? "misses the plinths laterally."
-      : (Math.abs(gap.gap) < 1e-9
-          ? "touches"
-          : gap.gap > 0
-            ? "passes " + gap.gap.toFixed(3) + " cm above"
-            : "falls " + (-gap.gap).toFixed(3) + " cm below") +
-        " plinth " +
-        (gap.index ? "B" : "A") +
-        " at depth " +
-        gap.depth.toFixed(2) +
-        " cm.") +
-    "</p><p><b>Installation allowance</b> · " +
-    allowanceMm +
-    " mm at the top of the plinth, across all listed distances. " +
+    "<p>Lengths in cm. Line lift is nominal over 240 cm from the lower of 95 cm and each listed eye height. A negative gap means overlap. Contact fails even at 100% visible area.</p>" +
+    "<p><b>Saved R" +
+    revision.n +
+    "</b> · " +
     (critical
       ? "The tightest signed gap is " +
-        (10 * critical.gap).toFixed(2) +
-        " mm at " +
-        (critical.view ? "P" + critical.view : "the active line") +
-        ". "
-      : "") +
+        Mount.gapText(critical.gap, allowanceMm).replace("<", "&lt;") +
+        " at " +
+        Mount.location(critical) +
+        ", depth " +
+        Number(critical.depth.toFixed(2)) +
+        " cm. "
+      : "No lateral overlap. ") +
     (allowanceLift === null
-      ? "Exceeds the mount limit."
-      : "Required lift " + allowanceLift + " cm.") +
-    " This allowance covers vertical clearance only. Check measurement tolerances in person. The next sheet applies only to the active distance.</p><div style='break-before:page'>" +
-    reportBody(scene).replace(
+      ? "This target exceeds the mount limit."
+      : "Required lift " +
+        allowanceLift +
+        " cm." +
+        (targetGap
+          ? " Limiting line after adjustment · " +
+            Mount.location(targetGap) +
+            "."
+          : "")) +
+    "</p><p>Vertical clearance only. Confirm measurements on site. The next sheet tests the active distance alone.</p><div style='break-before:page'>" +
+    reportBody(scene, allowanceMm).replace(
       "Installation record 01",
       "Active distance · R" + revision.n,
     ) +

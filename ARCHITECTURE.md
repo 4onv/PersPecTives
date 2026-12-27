@@ -6,7 +6,7 @@ Assets/PersPecTives.js defines the numerical kernel, exposes it to Node and regu
 
 ### Optional installation service
 
-[Installation book](INSTALLATION.md) documents the Node 24 server, versioned SQLite data, measurements, local access and tests. The static entry point remains independent. Only HTTP delivery injects the book controls. The server revalidates fields and calls the shared kernel on each read, write and export. analysis.js also tests each candidate mount against the signed clearance envelope of every pinned viewing line. See the separate rational oracle in tests/book-oracle.py. section.js clips the oblique plane through the active eye and canoe point, and draws it in the browser and exported report. A server scene export is a manual input to the unverified Lens adapter.
+[Installation book](INSTALLATION.md) documents the Node 24 server, versioned SQLite data, measurements, local access and tests. The static entry point remains independent. Only HTTP delivery injects the book controls. The server revalidates fields and calls the shared kernel on each read, write and export. margin.js supplies the same integer clearance comparisons to the draft and the server. analysis.js checks that the nominal lift agrees with inverse projection. See the separate rational oracle in tests/book-oracle.py. section.js clips the oblique plane through the active eye and canoe point, and draws it in the browser and exported report. A server scene export is a manual input to the unverified Lens adapter.
 
 ## Derivation
 
@@ -61,6 +61,14 @@ Run tests/run.sh for the reproducible checks. Results below are observations fro
 | accessibility.py | axe-core WCAG 2.0/2.1 A and AA rules on main, calibration and tour in two viewports. Zero reported violations. Bidirectional Tab checks cover mobile focus at widths of 320, 390 and 520 px. Automated coverage is incomplete |
 
 The workflow test prints the median and 95th percentile of 100 successive input handlers, including SVG DOM updates. One run measured 0.5 ms median and 1.5 ms at the 95th percentile. These timings exclude painting, native rendering and GPU work. Re-run on target hardware.
+
+## Mounting tolerance and rounding
+
+At depth fraction t, the outermost rays span ±(40 + 80t) cm. For each box, clip the depth range against that span and evaluate the lowest ray at its limiting endpoint. Represent t as z / (160D), where z is the depth scaled by 160 and D is wall distance. Even a half-centimetre edge yields an integer z at the horizontal entry plane. For base B, eye e and box top H, compare the signed numerator `(160D − z)B + ze − 160DH` with zero and test ten times that numerator against the mm target times 160D. Cross-products for ordering gaps stay below 2^53 throughout the validated ranges. Division is used only for presentation and witness positions. Ties keep the first line and box in input order.
+
+The limiting ray's x is chosen by projecting the box's left and right sides back through the opposite print edges and clamping the supplied offset into that interval. A user can see why a pin at one position constrains a nearby position on its viewing line. Server input excludes all witness values and results. The rational oracle independently enumerates ray crossings, checks each reported gap and confirms that the witness reaches the specified box.
+
+An area is never used to decide whether a mount clears. A sliver that rounds to 100% is labelled >99.9%. Zero-area tangency can genuinely yield 100% and still fail the line test. The unverified Lens adapter uses nominal dimensions only. Vertical allowances are part of the browser and server study.
 
 ## Boundaries and failure handling
 
