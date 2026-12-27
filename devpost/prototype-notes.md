@@ -16,6 +16,10 @@ Use the browser Walkthrough to rehearse. The actual competition film must use re
 - 66–80. Reset. Suppose the wall mount is fixed. Show the alternative horizontal move and verify the same 15 samples.
 - 80–85. Acknowledge the manual dimensions, need for physical verification and what changed after testing the design.
 
+## A sharper close for the live simulator
+
+Rehearse Narrow divider with the exhibition lead. Explain that the 15 sample dots represent positions. Ask where to look for a problem when every dot is clear. Sweep from centre to +20 cm at the 95 cm eye, then look at the gap in the continuous line. The canoe disappears even though 76.7% of the print remains visible. Lift the print by 15 cm to clear the line. Undo, download the installation record and use the dimensions to set up a physical mock-up. The continuous solution is exposed by a script method in the native source. It still needs a bound control and real Preview evidence before including it in a native demonstration.
+
 ## Design studies and authorship
 
 [tubik's 3D Museum Website Experience](https://dribbble.com/shots/27749070-3D-Museum-Website-Experience) describes one spatial journey with the building as the focal point. The study here keeps the same scene coordinates when changing projections. [Phenomenon Labs' Atelier Meridian](https://dribbble.com/shots/27306724-Museum-Website-Design-Atelier-Meridian) uses editorial hierarchy and open space around art. Here a large print, narrow measurement column and typographic captions frame an adjustment task.

@@ -64,15 +64,27 @@ function record() {
     historyStack.push(copy(s));
   if (historyStack.length > 60) historyStack.shift();
 }
+let previousMode = "room";
 function reveal() {
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    $("scene").animate(
+  const direction = Math.sign(
+    modes.indexOf(mode) - modes.indexOf(previousMode),
+  );
+  previousMode = mode;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const id of ["scene", "perspective"]) {
+    const el = $(id);
+    el.getAnimations().forEach((a) => a.cancel());
+    el.animate(
       [
-        { opacity: 0.5, transform: "scale(1.025)" },
-        { opacity: 1, transform: "scale(1)" },
+        {
+          opacity: 0.65,
+          transform: "translateX(" + direction * 18 + "px) scale(1.04)",
+        },
+        { opacity: 1, transform: "none" },
       ],
-      { duration: 340, easing: "ease-out" },
+      { duration: 420, easing: "cubic-bezier(.19,1,.32,1)" },
     );
+  }
 }
 function edit(fn) {
   record();
@@ -80,6 +92,60 @@ function edit(fn) {
   render();
   reveal();
 }
+let optics = null;
+function perspective(state, mark) {
+  const canvas = $("perspective");
+  if (!canvas) return false;
+  if (!optics) {
+    canvas.addEventListener(
+      "opticsready",
+      () => {
+        if (mode === "visitor") render();
+      },
+      { once: true },
+    );
+    canvas.addEventListener(
+      "webglcontextlost",
+      () => {
+        canvas.hidden = true;
+        $("legend").textContent =
+          "Parallel image plane · WebGL interrupted. Reload to retry.";
+      },
+      { once: true },
+    );
+    try {
+      optics = createOptics(canvas) || (() => false);
+    } catch (e) {
+      console.warn("Using diagram projection", e);
+      optics = () => false;
+    }
+  }
+  return optics(state, mark);
+}
+function drawGallery(state, model) {
+  if (tour) {
+    $("tourEye").textContent =
+      "Eye " + Math.round(state.eye) + " cm   /   x " + Math.round(state.x);
+    $("tourBase").textContent = "Base " + Math.round(state.base) + " cm";
+    $("tourVisible").textContent = model.visible + "% visible";
+  }
+  const canvas = $("perspective");
+  const use = mode === "visitor" && perspective(state, pin);
+  canvas.hidden = !use;
+  if (!use) galleryView($("scene"), state, model, mode, pin);
+  else
+    $("scene").setAttribute(
+      "aria-label",
+      "Perspective toward the print from " +
+        state.eye +
+        " cm high, " +
+        state.x +
+        " cm across. " +
+        model.visible +
+        "% in sight.",
+    );
+}
+
 function render() {
   const m = measureScene(s),
     q = audit(s);
@@ -88,7 +154,7 @@ function render() {
     shift = slidePlan(s);
     previous = key;
   }
-  galleryView($("scene"), s, m, mode, pin);
+  drawGallery(s, m);
   $("pin").hidden = mode === "plan";
   $("scene").classList.toggle("plan", mode === "plan");
   $("pin").textContent =
@@ -113,7 +179,10 @@ function render() {
         : mode === "visitor"
           ? "Looking toward the wall from " +
             s.distance +
-            " cm away. Framing follows the print."
+            " cm away. " +
+            ($("perspective").hidden
+              ? "Parallel image plane."
+              : "30° vertical field of view.")
           : "Solid rays pass over or beside the plinth. Dashed rays intersect it.";
   $("score").textContent =
     (m.visible === 100 && m.area > 1e-7 ? ">99.9" : m.visible) + "%";
@@ -177,7 +246,11 @@ function render() {
   const clear = q.views.filter((v) => !v.lift).length;
   $("summary").textContent =
     clear +
-    " of 15 positions fully clear. Lowest visibility including the current viewpoint is " +
+    " of 15 positions fully clear. " +
+    (clear === 15 && q.active.lift
+      ? "Your eye falls in a gap between checks. "
+      : "") +
+    "Lowest visibility including the current viewpoint is " +
     q.worst +
     "%.";
   $("decision").textContent = q.lift
@@ -202,6 +275,7 @@ function render() {
           " cm " +
           (shift < 0 ? "left ←" : "right →");
   $("undo").disabled = !historyStack.length;
+  paintPath();
 }
 function setExtra() {
   $("extra").hidden = $("extra").disabled = !$("second").checked;
@@ -404,7 +478,7 @@ function stopDwell() {
 }
 function wireDwell() {
   for (const button of document.querySelectorAll(
-    "nav button,[data-eye],td button,#fix,#all,#shift,#undo",
+    "nav button,[data-eye],td button,#fix,#all,#shift,#undo,#rail",
   )) {
     button.onpointerenter = (e) => {
       if (
@@ -475,6 +549,27 @@ const sequence = [
     113,
     "Both layouts clear the 15 sampled views. Check the room before moving anything.",
   ],
+  [
+    "visitor",
+    95,
+    117,
+    18,
+    "A narrow divider clears all 15 checks. Look at the canoe from the centre.",
+  ],
+  [
+    "visitor",
+    95,
+    117,
+    18,
+    "Step 20 cm right. The divider hides the canoe for an 11 cm stretch.",
+  ],
+  [
+    "visitor",
+    95,
+    132,
+    18,
+    "Raise the print 15 cm. The entire viewing line now clears at 95 cm.",
+  ],
 ];
 let tour = null,
   step = 0,
@@ -484,6 +579,9 @@ let tour = null,
 function stopAnimation() {
   clearTimeout(autoplay);
   cancelAnimationFrame(animation);
+  $("perspective")
+    .getAnimations()
+    .forEach((a) => a.cancel());
   $("scene")
     .getAnimations()
     .forEach((a) => a.cancel());
@@ -503,17 +601,22 @@ function present(i) {
   let before = copy(s);
   step = i;
   let [kind, h, b, dx, narrative] = sequence[i];
-  const after = gallery();
+  const after = i >= 7 ? copy(installations[2][1]) : gallery();
+  if (i >= 7) after.x = i === 7 ? 0 : 20;
   after.eye = h;
   after.base = b;
   after.boxes[0].x = dx;
   $("story").textContent =
     step + 1 + " / " + sequence.length + "   —   " + narrative;
+  $("tour").style.setProperty(
+    "--progress",
+    (100 * (step + 1)) / sequence.length + "%",
+  );
   tourControls();
   const morph =
     mode === kind &&
     i > 0 &&
-    before.x === after.x &&
+    before.distance === after.distance &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches;
   mode = kind;
   s = after;
@@ -524,17 +627,11 @@ function present(i) {
       const u = Math.min(1, Math.max(0, (now - start) / 900)),
         v = (1 - Math.cos(Math.PI * u)) / 2;
       let intermediate = copy(after);
-      for (let k of ["eye", "base"])
+      for (let k of ["eye", "base", "x"])
         intermediate[k] = before[k] + (after[k] - before[k]) * v;
       intermediate.boxes[0].x =
         before.boxes[0].x + (dx - before.boxes[0].x) * v;
-      galleryView(
-        $("scene"),
-        intermediate,
-        measureScene(intermediate),
-        mode,
-        pin,
-      );
+      drawGallery(intermediate, measureScene(intermediate));
       if (u < 1) animation = requestAnimationFrame(frame);
     }
     animation = requestAnimationFrame(frame);
@@ -621,5 +718,6 @@ if (typeof measureScene !== "function" || typeof galleryView !== "function") {
   wirePlan();
   wireDwell();
   wireTour();
+  bindStudies();
   render();
 }

@@ -227,6 +227,80 @@ function slidePlan(s) {
     }
   return null;
 }
+// Inverse projection. Find all eye offsets whose line to the canoe (or
+// a point on the lower print edge) enters one of the solids.
+function sightBands(s, whole) {
+  checkScene(s);
+  var target = whole ? s.base : s.base + 13;
+  var left = whole ? -40 : -4,
+    right = whole ? 40 : -4,
+    parts = [];
+  s.boxes.forEach(function (b) {
+    var lo = b.near,
+      hi = lo + b.depth,
+      d = s.eye - target;
+    if (!d && target > b.top) return;
+    if (d > 0) hi = Math.min(hi, ((b.top - target) * s.distance) / d);
+    if (d < 0) lo = Math.max(lo, ((b.top - target) * s.distance) / d);
+    if (lo > hi + 1e-9) return;
+    function back(z, x, u) {
+      return u + ((x - u) * s.distance) / z;
+    }
+    var a = Math.max(
+      -120,
+      Math.min(
+        back(lo, b.x - b.width / 2, right),
+        back(hi, b.x - b.width / 2, right),
+      ),
+    );
+    var c = Math.min(
+      120,
+      Math.max(
+        back(lo, b.x + b.width / 2, left),
+        back(hi, b.x + b.width / 2, left),
+      ),
+    );
+    if (a <= c + 1e-9) parts.push([a, Math.max(a, c)]);
+  });
+  parts.sort(function (a, b) {
+    return a[0] - b[0];
+  });
+  var merged = [];
+  parts.forEach(function (pair) {
+    var last = merged[merged.length - 1];
+    if (last && last[1] >= pair[0]) last[1] = Math.max(last[1], pair[1]);
+    else merged.push(pair);
+  });
+  var clear = 240;
+  merged.forEach(function (pair) {
+    clear -= pair[1] - pair[0];
+  });
+  return { blocked: merged, clearCm: Math.max(0, clear) };
+}
+sightline.bands = sightBands;
+
+// At fixed z the ray height is monotone in both eye height and print base.
+// Binary search therefore covers every eye >= min(95,active) over the rail.
+function corridorLift(s) {
+  checkScene(s);
+  if (s.base % 1 !== 0) throw new RangeError("Use an integer base");
+  var study = viewAt(s, s.x, Math.min(s.eye, 95)),
+    lo = s.base,
+    hi = 180;
+  function clear(h) {
+    study.base = h;
+    return !sightBands(study, true).blocked.length;
+  }
+  if (!clear(hi)) return null;
+  while (lo < hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    if (clear(mid)) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo - s.base;
+}
+sightline.corridor = corridorLift;
+
 // Legacy centered fast path retained for regression and external callers.
 function sightline(eye, base, top) {
   if (
@@ -514,20 +588,49 @@ if (
     var actions = [cycle, lift, reset, move, all, slide];
     ["cycle", "lift", "reset", "move", "all", "slide"].forEach(
       function (name, i) {
-        script.api[name] = actions[i];
+        script[name] = actions[i];
+        if (script.api) script.api[name] = actions[i];
       },
     );
-    script.api.calibrate = function (json) {
+    script.calibrate = function (json) {
       var parsed = JSON.parse(json);
       var next = checkScene(parsed.version === 1 ? parsed.scene : parsed);
+      if (next.base % 1 !== 0) throw new RangeError("Use whole centimetres");
       initial = duplicate(next);
       reset();
     };
-    script.api.readStudy = function () {
+    script.readStudy = function () {
       return JSON.stringify({ version: 1, scene: s, results: audit(s) });
     };
-    if (script.studyJson) script.api.calibrate(script.studyJson);
+    script.clearRail = function () {
+      var by = corridorLift(s);
+      if (by === null) {
+        message = "Rail lift exceeds mount";
+        draw();
+      } else raise(by);
+    };
+    script.readRail = function () {
+      return JSON.stringify({
+        canoe: sightBands(s, false),
+        print: sightBands(s, true),
+        lift: corridorLift(s),
+      });
+    };
+    if (script.api) {
+      script.api.calibrate = script.calibrate;
+      script.api.readStudy = script.readStudy;
+    }
+    if (script.studyJson) script.calibrate(script.studyJson);
     else draw();
+    // Bind external press events through this gate. One trigger per target entry.
+    var lastDwell = -1;
+    script.press = function (i) {
+      if (!actions[i] || i === lastDwell) return false;
+      actions[i]();
+      lastDwell = i;
+      if (i === current) elapsed = -1;
+      return true;
+    };
     script.createEvent("UpdateEvent").bind(function () {
       var t = script.camera.getTransform(),
         p = t.getWorldPosition();
@@ -535,7 +638,8 @@ if (
       var hit = -1,
         best = Math.cos(0.065);
       buttons.forEach(function (b, i) {
-        if (!b || b.enabled === false) return;
+        if (!b || b.enabled === false || b.isEnabledInHierarchy === false)
+          return;
         var dir = b.getTransform().getWorldPosition().sub(p).normalize(),
           score = forward.dot(dir);
         if (score > best) {
@@ -545,14 +649,16 @@ if (
       });
       if (current !== hit) {
         current = hit;
-        elapsed = 0;
+        if (hit !== lastDwell) lastDwell = -1;
+        elapsed = hit >= 0 && hit === lastDwell ? -1 : 0;
         script.status.text = summary + (message ? "\n" + message : "");
       }
+      if (hit < 0) lastDwell = -1;
       if (hit < 0 || elapsed < 0) return;
       elapsed += Math.min(0.1, getDeltaTime());
       if (elapsed >= 1.2) {
         elapsed = -1;
-        actions[hit]();
+        script.press(hit);
       } else
         script.status.text =
           summary +

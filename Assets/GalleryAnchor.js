@@ -17,6 +17,7 @@
     );
     return true;
   }
-  script.api.place = place;
+  script.place = place;
+  if (script.api) script.api.place = place;
   script.createEvent("OnStartEvent").bind(place);
 })();

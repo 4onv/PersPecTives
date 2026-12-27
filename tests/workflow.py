@@ -20,7 +20,7 @@ with sync_playwright() as pw:
             if w in (1440,390):
                 page.evaluate("scrollTo(0,0)")
                 page.screenshot(path=captures/f"{w}-{name}.png",full_page=True)
-        assert page.locator("img").evaluate("im=>im.naturalWidth===2172")
+        assert page.locator("header img").evaluate("im=>im.naturalWidth===2172")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.keyboard.press("Tab")
         assert page.locator("#watch").evaluate("a=>document.activeElement===a")

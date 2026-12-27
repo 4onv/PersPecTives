@@ -140,3 +140,22 @@ assert(live <= 10);
 console.log(
   "Calibration, mesh indices, 120 interaction loops and node reuse passed",
 );
+script.calibrate(
+  JSON.stringify({
+    x: 20,
+    eye: 95,
+    base: 117,
+    distance: 180,
+    boxes: [{ x: 18, width: 10, near: 100, depth: 65, top: 98 }],
+  }),
+);
+assert.equal(JSON.parse(script.readRail()).lift, 15);
+script.clearRail();
+assert.equal(get().scene.base, 132);
+dwell(-1, 3);
+assert(script.press(0));
+assert(!script.press(0));
+const selectedEye = get().scene.eye;
+dwell(-1, 30);
+assert.equal(get().scene.eye, selectedEye);
+console.log("Continuous solution and mixed press/dwell latch passed");

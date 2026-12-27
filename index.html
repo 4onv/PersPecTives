@@ -18,10 +18,13 @@
       <div class="intro">
         <div>
           <small>Study 01 &nbsp; / &nbsp; Sightlines</small>
-          <h1>What gets hidden?</h1>
+          <h1>What gets <span>hidden?</span></h1>
         </div>
         <div class="actions">
-          <button id="undo" disabled>↶ Undo</button
+          <label class="chooser"
+            ><span class="sr">Exhibit layout</span
+            ><select id="case"></select></label
+          ><button id="undo" disabled>↶ Undo</button
           ><button id="reset">Reset</button>
         </div>
       </div>
@@ -47,6 +50,13 @@
               role="img"
               aria-label="Gallery projection"
             ></svg>
+            <canvas
+              id="perspective"
+              width="960"
+              height="600"
+              hidden
+              aria-hidden="true"
+            ></canvas>
             <div id="plate">01</div>
           </div>
           <div class="caption">
@@ -60,6 +70,10 @@
             </div>
           </div>
         </article>
+        <div id="tourReadout" aria-hidden="true">
+          <img src="Assets/PersPecTives.png" alt="" /><span id="tourEye"></span
+          ><span id="tourBase"></span><span id="tourVisible"></span>
+        </div>
         <aside>
           <div aria-live="polite" aria-atomic="true">
             <small>Visible surface</small>
@@ -78,9 +92,26 @@
           </button>
         </aside>
       </div>
+      <section id="cross" class="audit">
+        <div>
+          <small>Study 02 &nbsp; / &nbsp; Viewing line</small>
+          <h3>Between viewpoints</h3>
+          <p id="routeIntro"></p>
+        </div>
+        <div>
+          <div id="route"></div>
+          <label for="walk">Move along the viewing line</label
+          ><input id="walk" type="range" min="-120" max="120" step="1" />
+          <div class="ruler">
+            <span>−120 cm</span><span>Centre</span><span>+120 cm</span>
+          </div>
+          <button id="rail" class="primary">Clear full line</button>
+          <p id="minimum" class="hint"></p>
+        </div>
+      </section>
       <section class="audit">
         <div>
-          <small>Study 02 &nbsp; / &nbsp; Approach</small>
+          <small>Study 03 &nbsp; / &nbsp; Approach</small>
           <h3>Across the room</h3>
           <p>
             Pick a viewpoint to inspect it in the gallery. Each number is the
@@ -114,8 +145,8 @@
       </section>
       <section class="decide">
         <div>
-          <small>Study 03 &nbsp; / &nbsp; Adjustment</small>
-          <h3>Keep every view clear</h3>
+          <small>Study 04 &nbsp; / &nbsp; Adjustment</small>
+          <h3>Clear the samples</h3>
           <p id="decision"></p>
         </div>
         <div>
@@ -127,7 +158,8 @@
         </div>
       </section>
       <footer>
-        <button id="save">Save study ↓</button
+        <button id="sheet">Printable report ↓</button
+        ><button id="save">Save study ↓</button
         ><label class="file"
           >Open study ↑<input
             type="file"
@@ -162,6 +194,12 @@
         selection.
       </p>
       <p>
+        The viewing line checks every lateral offset from −120 to +120 cm at one
+        distance. Each hatched interval has at least one obstruction. The
+        full-line lift tests every point of the print from the lower of 95 cm
+        and your current eye height upward.
+      </p>
+      <p>
         Use the centre of the artwork on the floor as your origin. Measure depth
         outward along the wall normal. Positive offsets are to the right when
         facing the art. The calculation assumes level floors and solid
@@ -192,6 +230,8 @@
     <noscript>Enable JavaScript for this offline model.</noscript>
     <script src="Assets/PersPecTives.js"></script>
     <script src="gallery.js"></script>
+    <script src="optics.js"></script>
+    <script src="studies.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
